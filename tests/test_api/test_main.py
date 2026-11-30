@@ -219,6 +219,15 @@ def test_reset():
     }
 
 
+def test_reset_rules_restores_on_exception():
+    md = MarkdownIt("zero")
+    original = md.get_active_rules()
+    with pytest.raises(ValueError, match="stop"), md.reset_rules():
+        md.disable("inline")
+        raise ValueError("stop")
+    assert md.get_active_rules() == original
+
+
 def test_parseInline():
     md = MarkdownIt()
     tokens = md.parseInline("abc\n\n> xyz")
