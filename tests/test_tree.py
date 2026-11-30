@@ -84,6 +84,21 @@ def test_tree_to_tokens_replaced_empty_inline_children():
     assert md.renderer.render(tree.to_tokens(), md.options, {}) == "<em>new</em>"
 
 
+def test_children_assignment_updates_parent():
+    md = MarkdownIt()
+    tree = SyntaxTreeNode(md.parse("one\n\ntwo"))
+    replacement = SyntaxTreeNode(md.parse("**bold**\n\n*italic*"))
+    children = replacement.children
+
+    tree.children = children
+
+    assert len(tree.children) == 2
+    assert all(child.parent is tree for child in tree.children)
+    assert tree[0].next_sibling is tree[1]
+    assert tree[1].previous_sibling is tree[0]
+    assert tree[0].siblings is tree.children
+
+
 def test_tree_to_tokens_leaves_original_tokens_unchanged():
     """Edits reach the output of ``to_tokens``, not the tokens the tree came from.
 

@@ -139,6 +139,8 @@ class SyntaxTreeNode:
     @children.setter
     def children(self, value: list[Self]) -> None:
         self._children = value
+        for child in value:
+            child.parent = self
 
     @property
     def parent(self) -> Self | None:
