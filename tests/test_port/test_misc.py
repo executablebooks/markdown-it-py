@@ -1,4 +1,5 @@
 from importlib.util import find_spec
+import re
 
 import pytest
 
@@ -133,3 +134,10 @@ def test_backtick_closer_ending_at_pos_max():
         ("code_inline", "a", "``")
     ]
     assert state.pos == 5
+
+
+def test_escape_re():
+    """``utils.escapeRE`` backslash-escapes regex characters, as upstream does."""
+    escaped = MarkdownIt().utils.escapeRE("a.b*c$")
+    assert escaped == r"a\.b\*c\$"
+    assert re.fullmatch(escaped, "a.b*c$")

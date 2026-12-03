@@ -152,7 +152,7 @@ REGEXP_ESCAPE_RE = re.compile(r"[.?*+^$[\]\\(){}|-]")
 
 
 def escapeRE(string: str) -> str:
-    string = REGEXP_ESCAPE_RE.sub("\\$&", string)
+    string = REGEXP_ESCAPE_RE.sub(r"\\\g<0>", string)
     return string
 
 
