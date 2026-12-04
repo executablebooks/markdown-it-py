@@ -19,6 +19,7 @@ from __future__ import annotations
 import logging
 import re
 
+from ..common.html_re import whitespace
 from ..token import Token
 from .state_core import StateCore
 
@@ -48,9 +49,19 @@ COMMA_RE = re.compile(r",{2,}")
 
 EM_DASH_RE = re.compile(r"(^|[^-])---(?=[^-]|$)", flags=re.MULTILINE)
 
-EN_DASH_RE = re.compile(r"(^|\s)--(?=\s|$)", flags=re.MULTILINE)
+# Upstream uses JavaScript's ``\s``; Python's ``\s`` also matches U+001C-U+001F
+# and U+0085, which are not whitespace in JavaScript or CommonMark.
+_SPACE = whitespace
+_NOT_SPACE_OR_DASH = r"(?:[^-\s]|[\x1c-\x1f\x85])"
 
-EN_DASH_INDENT_RE = re.compile(r"(^|[^-\s])--(?=[^-\s]|$)", flags=re.MULTILINE)
+EN_DASH_RE = re.compile(
+    r"(^|" + _SPACE + r")--(?=" + _SPACE + r"|$)", flags=re.MULTILINE
+)
+
+EN_DASH_INDENT_RE = re.compile(
+    r"(^|" + _NOT_SPACE_OR_DASH + r")--(?=" + _NOT_SPACE_OR_DASH + r"|$)",
+    flags=re.MULTILINE,
+)
 
 
 SCOPED_ABBR = {"c": "©", "r": "®", "tm": "™"}

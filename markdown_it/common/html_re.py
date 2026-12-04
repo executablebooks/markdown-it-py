@@ -2,6 +2,11 @@
 
 import re
 
+#: Whitespace as JavaScript's ``\s`` matches it in the upstream regexps.
+#: Python's ``\s`` also matches U+001C-U+001F and U+0085, which are not
+#: whitespace in CommonMark or JavaScript (see ``MD_TRIM_CHARS``).
+whitespace = "[^\\S\\x1c-\\x1f\\x85]"
+
 attr_name = "[a-zA-Z_:][a-zA-Z0-9:._-]*"
 
 unquoted = "[^\"'=<>`\\x00-\\x20]+"
