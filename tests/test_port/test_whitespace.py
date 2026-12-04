@@ -79,3 +79,51 @@ def test_fence_info_still_splits_on_whitespace():
 def test_table_cell_keeps_the_character():
     md = MarkdownIt("js-default").enable("table")
     assert "c\x85" in md.render("|a|\n|---|\n|c\x85|")
+
+
+@pytest.mark.parametrize("char", EXTRA)
+def test_html_tag_is_not_split_on_it(char):
+    """Python's regex ``\\s`` matches the character, JavaScript's does not.
+
+    So it must not separate a tag name from an attribute or close a tag, in
+    inline HTML or at the start of an HTML block.
+    """
+    md = MarkdownIt("commonmark")
+    assert (
+        md.render(f'a <b{char}c="d"> e')
+        == f"<p>a &lt;b{char}c=&quot;d&quot;&gt; e</p>\n"
+    )
+    assert md.render(f"a </b{char}> e") == f"<p>a &lt;/b{char}&gt; e</p>\n"
+    assert md.render(f"<pre{char}>") == f"<p>&lt;pre{char}&gt;</p>\n"
+    assert (
+        md.render(f"<div{char}>\n\n*x*")
+        == f"<p>&lt;div{char}&gt;</p>\n<p><em>x</em></p>\n"
+    )
+    assert md.render(f"</a>{char}") == f"<p></a>{char}</p>\n"
+
+
+def test_html_tag_still_split_on_whitespace():
+    """Control: a real space or tab still works inside a tag."""
+    md = MarkdownIt("commonmark")
+    for char in [" ", "\t"]:
+        assert md.render(f'a <b{char}c="d"> e') == f'<p>a <b{char}c="d"> e</p>\n'
+        assert md.render(f"<div{char}>\n\n*x*") == f"<div{char}>\n<p><em>x</em></p>\n"
+        assert md.render(f"</a>{char}") == f"</a>{char}"
+
+
+@pytest.mark.parametrize("char", EXTRA)
+def test_typographer_dashes_treat_it_as_text(char):
+    """The en dash rules must not see the character as whitespace."""
+    md = MarkdownIt("js-default", {"typographer": True})
+    assert md.renderInline(f"a--{char}b") == f"a\u2013{char}b"
+    assert md.renderInline(f"a{char}-- b") == f"a{char}-- b"
+    assert md.renderInline(f"a --{char}b") == f"a --{char}b"
+    assert md.renderInline(f"a{char}--{char}b") == f"a{char}\u2013{char}b"
+
+
+def test_typographer_dashes_still_see_whitespace():
+    """Control: a real space or tab is still whitespace around ``--``."""
+    md = MarkdownIt("js-default", {"typographer": True})
+    for char in [" ", "\t"]:
+        assert md.renderInline(f"a--{char}b") == f"a--{char}b"
+        assert md.renderInline(f"a{char}--{char}b") == f"a{char}\u2013{char}b"

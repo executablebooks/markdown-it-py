@@ -2,6 +2,11 @@
 
 import re
 
+#: Whitespace as JavaScript's ``\s`` matches it in the upstream regexps.
+#: Python's ``\s`` also matches U+001C-U+001F and U+0085, which are not
+#: whitespace in CommonMark or JavaScript (see ``MD_TRIM_CHARS``).
+whitespace = "[^\\S\\x1c-\\x1f\\x85]"
+
 attr_name = "[a-zA-Z_:][a-zA-Z0-9:._-]*"
 
 unquoted = "[^\"'=<>`\\x00-\\x20]+"
@@ -10,11 +15,11 @@ double_quoted = '"[^"]*"'
 
 attr_value = "(?:" + unquoted + "|" + single_quoted + "|" + double_quoted + ")"
 
-attribute = "(?:\\s+" + attr_name + "(?:\\s*=\\s*" + attr_value + ")?)"
+attribute = f"(?:{whitespace}+{attr_name}(?:{whitespace}*={whitespace}*{attr_value})?)"
 
-open_tag = "<[A-Za-z][A-Za-z0-9\\-]*" + attribute + "*\\s*\\/?>"
+open_tag = "<[A-Za-z][A-Za-z0-9\\-]*" + attribute + "*" + whitespace + "*\\/?>"
 
-close_tag = "<\\/[A-Za-z][A-Za-z0-9\\-]*\\s*>"
+close_tag = "<\\/[A-Za-z][A-Za-z0-9\\-]*" + whitespace + "*>"
 comment = "<!---?>|<!--(?:[^-]|-[^-]|--[^>])*-->"
 processing = "<[?][\\s\\S]*?[?]>"
 declaration = "<![A-Za-z][^>]*>"
