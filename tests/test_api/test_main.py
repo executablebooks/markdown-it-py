@@ -633,3 +633,51 @@ def test_src_char_code_follows_src():
     state.src = "xyz"
     with pytest.warns(DeprecationWarning):
         assert list(state.srcCharCode) == [120, 121, 122]
+
+
+def test_options_update_positional_type_error():
+    """Catches the signature change where renderer_cls was not used as a key-word."""
+    with pytest.raises(TypeError, match="options_update should be a mapping"):
+        MarkdownIt("commonmark", "zero")
+
+
+def test_wrong_preset_name():
+    with pytest.raises(KeyError, match="preset 'wrong'"):
+        MarkdownIt("wrong")
+
+
+def test_empty_config():
+    with pytest.raises(ValueError, match="can't be empty"):
+        MarkdownIt({})
+
+
+def test_configure_with_components():
+    md = MarkdownIt("zero")
+    md.configure({"options": {}, "components": {"core": {"rules": ["normalize"]}}})
+    assert md.get_active_rules()["core"] == ["normalize"]
+
+
+def test_add_render_rule():
+    md = MarkdownIt()
+
+    def render_text(self, tokens, idx, options, env):
+        return "OVERRIDDEN"
+
+    md.add_render_rule("text", render_text)
+    assert md.render("hello") == "<p>OVERRIDDEN</p>\n"
+
+
+def test_parse_invalid_input_types():
+    md = MarkdownIt()
+    with pytest.raises(TypeError, match="MutableMapping"):
+        md.parse("# hi", env="not a mapping")
+    with pytest.raises(TypeError, match="string"):
+        md.parse(123)
+
+
+def test_parse_inline_invalid_input_types():
+    md = MarkdownIt()
+    with pytest.raises(TypeError, match="MutableMapping"):
+        md.parseInline("hi", env="not a mapping")
+    with pytest.raises(TypeError, match="string"):
+        md.parseInline(123)
