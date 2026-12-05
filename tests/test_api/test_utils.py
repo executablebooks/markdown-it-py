@@ -50,4 +50,3 @@ def test_is_white_space_unicode_space_separators() -> None:
 def test_unescape_all_decimal_entity() -> None:
     assert unescapeAll("&#35;") == "#"
     assert unescapeAll("&#x23;") == "#"
-  
