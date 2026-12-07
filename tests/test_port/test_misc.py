@@ -133,3 +133,37 @@ def test_backtick_closer_ending_at_pos_max():
         ("code_inline", "a", "``")
     ]
     assert state.pos == 5
+
+
+@pytest.mark.parametrize(
+    ("src", "expected"),
+    [
+        (
+            "[x](HTTP://münchen.de/)",
+            '<p><a href="HTTP://xn--mnchen-3ya.de/">x</a></p>\n',
+        ),
+        (
+            "[x](HTTPS://münchen.de/)",
+            '<p><a href="HTTPS://xn--mnchen-3ya.de/">x</a></p>\n',
+        ),
+        (
+            "[x](MAILTO:user@münchen.de)",
+            '<p><a href="MAILTO:user@xn--mnchen-3ya.de">x</a></p>\n',
+        ),
+        (
+            "<HTTP://xn--mnchen-3ya.de/>",
+            '<p><a href="HTTP://xn--mnchen-3ya.de/">HTTP://münchen.de/</a></p>\n',
+        ),
+        (
+            "<HTTPS://xn--mnchen-3ya.de/>",
+            '<p><a href="HTTPS://xn--mnchen-3ya.de/">HTTPS://münchen.de/</a></p>\n',
+        ),
+        (
+            "[x](SKYPE:münchen.de)",
+            '<p><a href="SKYPE:m%C3%BCnchen.de">x</a></p>\n',
+        ),
+    ],
+)
+def test_normalize_link_uppercase_scheme_punycode(src, expected):
+    md = MarkdownIt("commonmark")
+    assert md.render(src) == expected
