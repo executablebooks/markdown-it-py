@@ -29,7 +29,7 @@ def normalizeLink(url: str) -> str:
     # something we shouldn't (e.g. `skype:name` treated as `skype:host`)
     #
     if parsed.hostname and (
-        not parsed.protocol or parsed.protocol in RECODE_HOSTNAME_FOR
+        not parsed.protocol or parsed.protocol.lower() in RECODE_HOSTNAME_FOR
     ):
         with suppress(Exception):
             parsed = parsed._replace(hostname=_punycode.to_ascii(parsed.hostname))
@@ -67,7 +67,7 @@ def normalizeLinkText(url: str) -> str:
     # something we shouldn't (e.g. `skype:name` treated as `skype:host`)
     #
     if parsed.hostname and (
-        not parsed.protocol or parsed.protocol in RECODE_HOSTNAME_FOR
+        not parsed.protocol or parsed.protocol.lower() in RECODE_HOSTNAME_FOR
     ):
         with suppress(Exception):
             parsed = parsed._replace(hostname=_punycode.to_unicode(parsed.hostname))
