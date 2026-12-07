@@ -53,6 +53,22 @@ def test_ordered_list_info():
     assert tokens[3].markup == "."
 
 
+@pytest.mark.parametrize(
+    "source,markup",
+    [
+        ("---", "---"),
+        ("***", "***"),
+        ("___", "___"),
+        ("- - -", "---"),
+        ("*****", "*****"),
+    ],
+)
+def test_hr_markup(source, markup):
+    """The hr markup repeats the marker once per marker character, as in markdown-it."""
+    tokens = MarkdownIt("commonmark").parse(source)
+    assert [(t.type, t.markup) for t in tokens] == [("hr", markup)]
+
+
 @pytest.mark.parametrize("editable", [False, True])
 @pytest.mark.parametrize(
     "source,code",
