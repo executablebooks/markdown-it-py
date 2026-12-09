@@ -1,5 +1,9 @@
 # Change Log
 
+## Unreleased
+
+* Preserve children added to a `SyntaxTreeNode` whose original token had no child list when converting the tree back to tokens.
+
 ## 4.3.0 - 2026-11-10
 
 This release fixes two quadratic-time parsing paths that let crafted input stall rendering for minutes (security),
