@@ -638,7 +638,7 @@ def test_src_char_code_follows_src():
 def test_options_update_positional_type_error():
     """Catches the signature change where renderer_cls was not used as a key-word."""
     with pytest.raises(TypeError, match="options_update should be a mapping"):
-        MarkdownIt("commonmark", "zero")
+        MarkdownIt("commonmark", "zero")  # type: ignore[arg-type]
 
 
 def test_wrong_preset_name():
@@ -648,12 +648,12 @@ def test_wrong_preset_name():
 
 def test_empty_config():
     with pytest.raises(ValueError, match="can't be empty"):
-        MarkdownIt({})
+        MarkdownIt({})  # type: ignore[arg-type]
 
 
 def test_configure_with_components():
     md = MarkdownIt("zero")
-    md.configure({"options": {}, "components": {"core": {"rules": ["normalize"]}}})
+    md.configure({"options": {}, "components": {"core": {"rules": ["normalize"]}}})  # type: ignore[arg-type]
     assert md.get_active_rules()["core"] == ["normalize"]
 
 
@@ -670,14 +670,14 @@ def test_add_render_rule():
 def test_parse_invalid_input_types():
     md = MarkdownIt()
     with pytest.raises(TypeError, match="MutableMapping"):
-        md.parse("# hi", env="not a mapping")
+        md.parse("# hi", env="not a mapping")  # type: ignore[arg-type]
     with pytest.raises(TypeError, match="string"):
-        md.parse(123)
+        md.parse(123)  # type: ignore[arg-type]
 
 
 def test_parse_inline_invalid_input_types():
     md = MarkdownIt()
     with pytest.raises(TypeError, match="MutableMapping"):
-        md.parseInline("hi", env="not a mapping")
+        md.parseInline("hi", env="not a mapping")  # type: ignore[arg-type]
     with pytest.raises(TypeError, match="string"):
-        md.parseInline(123)
+        md.parseInline(123)  # type: ignore[arg-type]
