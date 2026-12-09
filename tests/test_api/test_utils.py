@@ -23,18 +23,19 @@ from markdown_it.common.utils import (
         0x9F,  # DEL range end
     ],
 )
-def test_is_valid_entity_code_invalid(code: int) -> None:
+def test_is_valid_entity_code_invalid(code):
     assert not isValidEntityCode(code)
 
 
 @pytest.mark.parametrize("code", [0x41, 0x0A, 0x20, 0x10FFFD])
-def test_is_valid_entity_code_valid(code: int) -> None:
+def test_is_valid_entity_code_valid(code):
     assert isValidEntityCode(code)
 
 
 def test_array_replace_at() -> None:
-    assert arrayReplaceAt([1, 2, 3], 1, ["a", "b"]) == [1, "a", "b", 3]
-    assert arrayReplaceAt([1, 2, 3], 0, []) == [2, 3]
+    assert arrayReplaceAt([1, 2, 3], 1, [7, 8]) == [1, 7, 8, 3]
+    nothing: list[int] = []
+    assert arrayReplaceAt([1, 2, 3], 0, nothing) == [2, 3]
 
 
 def test_strip_escape() -> None:
