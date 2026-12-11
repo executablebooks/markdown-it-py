@@ -1,5 +1,6 @@
 from collections.abc import Iterator
 from importlib.util import find_spec
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
@@ -633,3 +634,53 @@ def test_src_char_code_follows_src():
     state.src = "xyz"
     with pytest.warns(DeprecationWarning):
         assert list(state.srcCharCode) == [120, 121, 122]
+
+
+def test_all_rules_documented():
+    """Every rule returned by ``get_all_rules()`` is documented in ``docs/using.md``."""
+    using_doc = Path(__file__).resolve().parents[2] / "docs" / "using.md"
+    if not using_doc.is_file():
+        pytest.skip("not running from a source checkout")
+
+    md = MarkdownIt("commonmark").enable("table")
+    tokens = md.parse(using_doc.read_text(encoding="utf-8"))
+
+    in_parsing_rules = False
+    current_chain: str | None = None
+    in_tbody = False
+    in_first_cell = False
+    documented: dict[str, list[str]] = {}
+
+    for idx, token in enumerate(tokens):
+        if token.type == "heading_open":
+            heading_text = tokens[idx + 1].content
+            if token.tag == "h3":
+                in_parsing_rules = heading_text.strip() == "Parsing rules"
+                current_chain = None
+            elif token.tag == "h2":
+                in_parsing_rules = False
+                current_chain = None
+            elif in_parsing_rules and token.tag == "h4":
+                for chain in ("core", "block", "inline", "inline2"):
+                    if f"`{chain}`" in heading_text:
+                        current_chain = chain
+                        documented.setdefault(chain, [])
+                        break
+        elif in_parsing_rules and current_chain is not None:
+            if token.type == "tbody_open":
+                in_tbody = True
+            elif token.type == "tbody_close":
+                in_tbody = False
+            elif in_tbody and token.type == "tr_open":
+                in_first_cell = True
+            elif in_tbody and in_first_cell and token.type == "inline":
+                code_tokens = [
+                    child
+                    for child in (token.children or [])
+                    if child.type == "code_inline"
+                ]
+                assert code_tokens, f"Expected rule code span in {token.content!r}"
+                documented[current_chain].append(code_tokens[0].content)
+                in_first_cell = False
+
+    assert documented == MarkdownIt().get_all_rules()
