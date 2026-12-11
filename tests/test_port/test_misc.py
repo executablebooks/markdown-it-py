@@ -133,3 +133,19 @@ def test_backtick_closer_ending_at_pos_max():
         ("code_inline", "a", "``")
     ]
     assert state.pos == 5
+
+
+@pytest.mark.parametrize(
+    ("src", "expected"),
+    [
+        pytest.param(
+            "<http://example.com\n>", "&lt;http://example.com\n&gt;", id="uri"
+        ),
+        pytest.param("<a@example.com\n>", "&lt;a@example.com\n&gt;", id="email"),
+    ],
+)
+def test_autolink_destination_cannot_end_with_newline(src, expected):
+    """An autolink destination holds no ASCII control characters, so a trailing
+    line break leaves the text literal rather than making a link."""
+    md = MarkdownIt("commonmark")
+    assert md.renderInline(src) == expected
