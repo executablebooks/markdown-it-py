@@ -116,6 +116,82 @@ Additionally `renderInline` runs the parser with all block syntax rules disabled
 md.renderInline("__*emphasise this*__")
 ```
 
+(md/parsing-rules)=
+### Parsing rules
+
+`get_all_rules()` groups the built-in rules into four chains (`core`, `block`, `inline`, and `inline2`), listed in execution order below.
+Rules are toggled as a whole by name: for example, `heading` covers all ATX heading levels (`#` through `######`) and `lheading` covers Setext headings (`===` and `---`), without per-level options on the built-in rule.
+`enable()` and `disable()` apply to every chain that contains a given name (for instance, `emphasis`, `strikethrough`, and `linkify` each span two chains).
+
+Some rules also depend on parser options even when the rule is enabled:
+`html` (`html_block`, `html_inline`),
+`breaks` (`newline`),
+`linkify` together with `linkify-it-py` (`linkify`),
+`typographer` (`replacements`, `smartquotes`),
+`tasklists` (`list`),
+`alerts` (`blockquote`),
+and `strikethrough_single_tilde` (`strikethrough`).
+Rendered HTML examples below use the default `commonmark` preset (`xhtmlOut=True`), or `gfm-like` for GFM rules (`table`, `strikethrough`, `linkify`).
+
+#### Block rules (`block`)
+
+| Rule | Description | Example | Rendered HTML | Specification |
+| --- | --- | --- | --- | --- |
+| `table` | GFM pipe tables (enabled in `js-default`, `gfm-like`, `gfm-like2`) | `a \| b`, `--- \| ---`, `1 \| 2` | `<table><thead>...</thead><tbody>...</tbody></table>` | [GFM Tables](https://github.github.com/gfm/#tables-extension-) |
+| `code` | Indented code blocks (4 spaces or a tab) | `    code` | `<pre><code>code\n</code></pre>` | [CommonMark Indented code blocks](https://spec.commonmark.org/0.31.2/#indented-code-blocks) |
+| `fence` | Fenced code blocks (`~~~` or `` ``` ``) with optional info string | `` ```python `` ... `` ``` `` | `<pre><code class="language-python">...</code></pre>` | [CommonMark Fenced code blocks](https://spec.commonmark.org/0.31.2/#fenced-code-blocks) |
+| `blockquote` | Block quotes (`>`); also handles GitHub alerts (`> [!NOTE]`) when `alerts=True` | `> quote` | `<blockquote><p>quote</p></blockquote>` | [CommonMark Block quotes](https://spec.commonmark.org/0.31.2/#block-quotes) |
+| `hr` | Thematic breaks (`---`, `***`, `___`) | `---` | `<hr />` | [CommonMark Thematic breaks](https://spec.commonmark.org/0.31.2/#thematic-breaks) |
+| `list` | Ordered (`1.`) and unordered (`-`, `*`, `+`) lists; also handles task lists (`- [x]`) when `tasklists=True` | `- item` | `<ul><li>item</li></ul>` | [CommonMark Lists](https://spec.commonmark.org/0.31.2/#lists) |
+| `reference` | Link reference definitions stored in `env["references"]` (no direct HTML output) | `[id]: https://example.com` | *(none; used by `link` / `image`)* | [CommonMark Link reference definitions](https://spec.commonmark.org/0.31.2/#link-reference-definitions) |
+| `html_block` | Raw block-level HTML (also requires `html=True`) | `<div>hi</div>` | `<div>hi</div>` | [CommonMark HTML blocks](https://spec.commonmark.org/0.31.2/#html-blocks) |
+| `heading` | ATX headings (`#` through `######`, levels 1–6) | `# Title` | `<h1>Title</h1>` | [CommonMark ATX headings](https://spec.commonmark.org/0.31.2/#atx-headings) |
+| `lheading` | Setext headings underlined with `===` (level 1) or `---` (level 2) | `Title` underlined with `===` | `<h1>Title</h1>` | [CommonMark Setext headings](https://spec.commonmark.org/0.31.2/#setext-headings) |
+| `paragraph` | Fallback rule for paragraphs (disabling it raises `RuntimeError` if no other block rule matches) | `hello` | `<p>hello</p>` | [CommonMark Paragraphs](https://spec.commonmark.org/0.31.2/#paragraphs) |
+
+#### Inline rules (`inline`)
+
+| Rule | Description | Example | Rendered HTML | Specification |
+| --- | --- | --- | --- | --- |
+| `text` | Plain text between inline markup characters | `hello` | `hello` | [CommonMark Textual content](https://spec.commonmark.org/0.31.2/#textual-content) |
+| `linkify` | Inline autolinking for URLs with a scheme (requires `linkify=True` and `linkify-it-py`; see [](md/linkify)) | `https://example.com` | `<a href="https://example.com">https://example.com</a>` | [GFM Autolinks](https://github.github.com/gfm/#autolinks-extension-) |
+| `newline` | Soft and hard line breaks (trailing two spaces or `\`, or every newline when `breaks=True`) | `a  \nb` | `a<br />\nb` | [CommonMark Hard](https://spec.commonmark.org/0.31.2/#hard-line-breaks) and [Soft line breaks](https://spec.commonmark.org/0.31.2/#soft-line-breaks) |
+| `escape` | Backslash escapes for ASCII punctuation | `\*text\*` | `*text*` | [CommonMark Backslash escapes](https://spec.commonmark.org/0.31.2/#backslash-escapes) |
+| `backticks` | Inline code spans delimited by backticks | `` `code` `` | `<code>code</code>` | [CommonMark Code spans](https://spec.commonmark.org/0.31.2/#code-spans) |
+| `strikethrough` | GFM strikethrough (`~~text~~`, or `~text~` when `strikethrough_single_tilde=True`; paired with `inline2` `strikethrough`) | `~~del~~` | `<s>del</s>` | [GFM Strikethrough](https://github.github.com/gfm/#strikethrough-extension-) |
+| `emphasis` | Emphasis (`*`, `_`) and strong emphasis (`**`, `__`); paired with `inline2` `emphasis` | `*em* **strong**` | `<em>em</em> <strong>strong</strong>` | [CommonMark Emphasis and strong emphasis](https://spec.commonmark.org/0.31.2/#emphasis-and-strong-emphasis) |
+| `link` | Inline, reference, and shortcut links | `[a](https://example.com)` | `<a href="https://example.com">a</a>` | [CommonMark Links](https://spec.commonmark.org/0.31.2/#links) |
+| `image` | Inline and reference images | `![alt](img.png)` | `<img src="img.png" alt="alt" />` | [CommonMark Images](https://spec.commonmark.org/0.31.2/#images) |
+| `autolink` | Angle-bracket URI and email autolinks | `<https://example.com>` | `<a href="https://example.com">https://example.com</a>` | [CommonMark Autolinks](https://spec.commonmark.org/0.31.2/#autolinks) |
+| `html_inline` | Raw inline HTML tags, comments, processing instructions, declarations, and CDATA (also requires `html=True`) | `<span>hi</span>` | `<span>hi</span>` | [CommonMark Raw HTML](https://spec.commonmark.org/0.31.2/#raw-html) |
+| `entity` | Named HTML5 entities and numeric character references | `&copy; &#35;` | `© #` | [CommonMark Entity and numeric character references](https://spec.commonmark.org/0.31.2/#entity-and-numeric-character-references) |
+
+#### Inline post-processing rules (`inline2`)
+
+These rules run after `inline` tokenization to resolve paired delimiters and clean up unmatched markers.
+
+| Rule | Description |
+| --- | --- |
+| `balance_pairs` | Pairs opening and closing delimiter runs collected during inline tokenization |
+| `strikethrough` | Turns matched `~` delimiter pairs into `s_open` / `s_close` (`<s>`) tokens |
+| `emphasis` | Turns matched `*` / `_` delimiter pairs into `em_open` / `em_close` (`<em>`) and `strong_open` / `strong_close` (`<strong>`) tokens |
+| `fragments_join` | Merges adjacent `text` tokens left over from unmatched delimiters |
+
+#### Core rules (`core`)
+
+These top-level rules orchestrate parsing and post-process the token stream (see [](md/data-flow)).
+
+| Rule | Description |
+| --- | --- |
+| `normalize` | Normalizes line endings (`\r\n` / `\r` to `\n`) and replaces NULL characters with U+FFFD ([CommonMark Characters and lines](https://spec.commonmark.org/0.31.2/#characters-and-lines), [Insecure characters](https://spec.commonmark.org/0.31.2/#insecure-characters)) |
+| `block` | Runs the `block` chain to produce top-level block tokens |
+| `inline` | Runs the `inline` and `inline2` chains on each `inline` block token |
+| `linkify` | Scans `text` tokens for bare URLs and emails (e.g. `example.com`) when `linkify=True` and `linkify-it-py` is installed (see [](md/linkify)) |
+| `replacements` | Applies typographic text replacements when `typographer=True` (see [](md/typographic-components)) |
+| `smartquotes` | Converts straight quotes to curly quotes when `typographer=True` (see [](md/typographic-components)) |
+| `text_join` | Joins adjacent `text` and `text_special` tokens into single `text` tokens after inline parsing |
+
+(md/typographic-components)=
 ### Typographic components
 
 The `smartquotes` and `replacements` components are intended to improve typography:
@@ -149,6 +225,7 @@ md.enable(["replacements", "smartquotes"])
 md.render("'single quotes' (c)")
 ```
 
+(md/linkify)=
 ### Linkify
 
 The `linkify` component requires that [linkify-it-py](https://github.com/tsutsu3/linkify-it-py) be installed (e.g. *via* `pip install markdown-it-py[linkify]`).
