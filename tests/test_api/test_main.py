@@ -219,6 +219,18 @@ def test_reset():
     }
 
 
+def test_reset_rules_on_exception():
+    md = MarkdownIt()
+    original = md.get_active_rules()
+
+    with pytest.raises(RuntimeError, match="conversion failed"), md.reset_rules():
+        md.disable(["text_join", "heading", "emphasis"])
+        raise RuntimeError("conversion failed")
+
+    assert md.get_active_rules() == original
+    assert md.render("# *Title*") == "<h1><em>Title</em></h1>\n"
+
+
 def test_parseInline():
     md = MarkdownIt()
     tokens = md.parseInline("abc\n\n> xyz")

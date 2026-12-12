@@ -1,5 +1,9 @@
 # Change Log
 
+## Unreleased
+
+* 🐛 Restore the active rules when an exception leaves a `MarkdownIt.reset_rules()` block.
+
 ## 4.3.0 - 2026-11-10
 
 This release fixes two quadratic-time parsing paths that let crafted input stall rendering for minutes (security),
