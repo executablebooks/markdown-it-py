@@ -102,6 +102,7 @@ md.enable(["list", "emphasis"]).render("- __*emphasise this*__")
 ```
 
 You can temporarily modify rules with the `reset_rules` context manager.
+It restores the previously active rules even if an exception leaves the block.
 
 ```{jupyter-execute}
 with md.reset_rules():
