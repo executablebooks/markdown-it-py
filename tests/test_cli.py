@@ -104,6 +104,19 @@ def test_stdin():
         assert string_io.getvalue() == "<h1>a b c</h1>\n"
 
 
+@pytest.mark.parametrize("route", ["file", "stdin"])
+def test_leading_utf8_bom(route, tmp_path, capsys):
+    source = "\ufeff# title\n\nkeep\ufeffthis"
+    if route == "file":
+        path = tmp_path / "note.md"
+        path.write_bytes(source.encode("utf-8"))
+        assert parse.main([str(path)]) == 0
+    else:
+        with patch("sys.stdin", io.StringIO(source)):
+            assert parse.main(["--stdin"]) == 0
+    assert capsys.readouterr().out == "<h1>title</h1>\n<p>keep\ufeffthis</p>\n"
+
+
 def test_multiple_files():
     with tempfile.TemporaryDirectory() as tempdir:
         path1 = pathlib.Path(tempdir).joinpath("test1.md")
