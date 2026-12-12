@@ -47,7 +47,8 @@ def convert_stdin(md: MarkdownIt | None = None) -> None:
     Use the supplied parser, creating a default only when it is None.
     """
     try:
-        rendered = (MarkdownIt() if md is None else md).render(sys.stdin.read())
+        source = sys.stdin.read().removeprefix("\ufeff")
+        rendered = (MarkdownIt() if md is None else md).render(source)
         print(rendered, end="")
     except OSError:
         sys.stderr.write("Cannot parse Markdown from the standard input.\n")
@@ -61,7 +62,7 @@ def convert_file(filename: str, md: MarkdownIt | None = None) -> None:
     Use the supplied parser, creating a default only when it is None.
     """
     try:
-        with open(filename, encoding="utf8", errors="ignore") as fin:
+        with open(filename, encoding="utf-8-sig", errors="ignore") as fin:
             rendered = (MarkdownIt() if md is None else md).render(fin.read())
             print(rendered, end="")
     except OSError:
