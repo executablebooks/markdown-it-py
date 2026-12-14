@@ -1,6 +1,7 @@
 import pytest
 
 from markdown_it import MarkdownIt
+from markdown_it.token import Token
 from markdown_it.tree import SyntaxTreeNode
 
 EXAMPLE_MARKDOWN = """
@@ -336,3 +337,31 @@ def test_walk():
     )
     for node, expected_type in zip(tree.walk(), expected_node_types):
         assert node.type == expected_type
+
+
+def _assert_custom_root_type_roundtrip(tokens: list[Token]) -> None:
+    """Check that real tokens of type root are not mistaken for the tree root."""
+    tree = SyntaxTreeNode(tokens)
+    assert tree.is_root
+    assert tree[0].type == "root"
+    assert not tree[0].is_root
+
+    result = tree.to_tokens()
+    assert result == tokens
+    assert all(before is after for before, after in zip(tokens, result, strict=True))
+
+
+def test_tree_to_tokens_custom_root_type_leaf() -> None:
+    """Preserve an unnested token with the custom type root."""
+    _assert_custom_root_type_roundtrip([Token("root", "hr", 0)])
+
+
+def test_tree_to_tokens_custom_root_type_pair() -> None:
+    """Preserve both boundaries of a custom root container."""
+    _assert_custom_root_type_roundtrip(
+        [
+            Token("root_open", "div", 1),
+            Token("text", "", 0, content="child"),
+            Token("root_close", "div", -1),
+        ]
+    )
