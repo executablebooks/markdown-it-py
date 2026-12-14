@@ -326,6 +326,7 @@ md.render("*a*")
 
 This is a slight change to the JS version, where the renderer argument is at the end.
 Also `add_render_rule` method is specific to Python, rather than adding directly to the `md.renderer.rules`, this ensures the method is bound to the renderer.
+Callable objects such as `functools.partial` are also supported, provided their remaining arguments follow the same renderer-first signature.
 
 +++
 

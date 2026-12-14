@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Generator, Iterable, Mapping, MutableMapping
 from contextlib import contextmanager
+from types import MethodType
 from typing import Any, Literal, overload
 
 from . import helpers, presets
@@ -233,7 +234,13 @@ class MarkdownIt:
             rules, ``function`` will silently never be called.
         """
         if self.renderer.__output__ == fmt:
-            self.renderer.rules[name] = function.__get__(self.renderer)  # type: ignore
+            bind = getattr(function, "__get__", None)
+            rule = (
+                bind(self.renderer)
+                if bind is not None
+                else MethodType(function, self.renderer)
+            )
+            self.renderer.rules[name] = rule  # type: ignore[attr-defined]
 
     def use(
         self, plugin: Callable[..., None], *params: Any, **options: Any

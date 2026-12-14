@@ -2,7 +2,13 @@
 that they can be added and are called correctly
 """
 
+from collections.abc import Sequence
+from functools import partial
+
 from markdown_it import MarkdownIt
+from markdown_it.renderer import RendererProtocol
+from markdown_it.token import Token
+from markdown_it.utils import EnvType, OptionsDict
 
 
 def inline_rule(state, silent):
@@ -132,3 +138,44 @@ def test_add_terminator_char_rebuilds():
     md.inline.add_terminator_char("w")
     assert md.inline.terminator_re is not original_re
     assert "w" in md.inline._extra_terminator_chars
+
+
+def test_add_render_rule_partial() -> None:
+    """Bind the renderer after any arguments pre-bound by functools.partial."""
+    md = MarkdownIt()
+
+    def render_open(
+        css_class: str,
+        renderer: RendererProtocol,
+        tokens: Sequence[Token],
+        idx: int,
+        options: OptionsDict,
+        env: EnvType,
+    ) -> str:
+        assert renderer is md.renderer
+        assert tokens[idx].type == "em_open"
+        return f'<em class="{css_class}">'
+
+    md.add_render_rule("em_open", partial(render_open, "custom"))
+    assert md.render("*a*") == '<p><em class="custom">a</em></p>\n'
+
+
+def test_add_render_rule_callable_object() -> None:
+    """Bind the renderer to a callable object that is not a descriptor."""
+    md = MarkdownIt()
+
+    class RenderOpen:
+        def __call__(
+            self,
+            renderer: RendererProtocol,
+            tokens: Sequence[Token],
+            idx: int,
+            options: OptionsDict,
+            env: EnvType,
+        ) -> str:
+            assert renderer is md.renderer
+            assert tokens[idx].type == "em_open"
+            return '<em class="object">'
+
+    md.add_render_rule("em_open", RenderOpen())
+    assert md.render("*a*") == '<p><em class="object">a</em></p>\n'
