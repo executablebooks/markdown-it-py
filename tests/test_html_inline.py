@@ -104,3 +104,25 @@ def test_comment_openers_before_one_closer_are_not_quadratic(unit):
     """
     src = "x " + unit * 20_000 + "-->"
     assert MarkdownIt("commonmark").render(src) == "<p>" + src + "</p>\n"
+
+
+@pytest.mark.parametrize(
+    "src,expected",
+    [
+        # a comment ends at the first `-->`, even when its text ends with "-" ...
+        (
+            "x <!-- a --> *b* <!-- c --> y",
+            "<p>x <!-- a --> <em>b</em> <!-- c --> y</p>\n",
+        ),
+        ("x <!-- a ---> *b* --> y", "<p>x <!-- a ---> <em>b</em> --&gt; y</p>\n"),
+        # ... and `--!>` does not end it
+        ("x <!-- a --!> *b* --> y", "<p>x <!-- a --!> *b* --> y</p>\n"),
+    ],
+)
+def test_comment_ends_at_first_closer(src, expected):
+    """An HTML comment runs to the first ``-->`` and no further (CommonMark 0.31.2).
+
+    The previous grammar could not end a comment at a ``-->`` preceded by ``-``,
+    so it ran on to a later ``-->``; a greedy match would do the same.
+    """
+    assert MarkdownIt("commonmark").render(src) == expected
