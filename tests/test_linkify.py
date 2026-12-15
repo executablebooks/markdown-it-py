@@ -47,8 +47,8 @@ def test_scheme_backscan(src, expected):
     assert md.renderInline(src) == expected
 
 
-def test_long_scheme_backscan_runs_are_linear():
-    """A long run of `://` preceded by scheme characters must stay linear.
+def test_long_scheme_backscan_runs_are_not_quadratic():
+    """A long run of `://` preceded by scheme characters must not be quadratic.
 
     The scheme used to be matched with a `$`-anchored regex over the whole of
     `state.pending`, which is O(len) per `://` and so quadratic over a run of
@@ -59,16 +59,27 @@ def test_long_scheme_backscan_runs_are_linear():
     assert md.renderInline("a://" * 20_000) == "a://" * 20_000
 
 
-def test_many_linkified_text_tokens_are_linear():
-    """Many separate text tokens with links in one block must stay linear.
+def _core_linkify_only() -> MarkdownIt:
+    """Linkify with the core rule alone, so it is the one that splits the text.
+
+    With the inline rule on, a `http://` link is already a link token by the
+    time the core rule runs, and the core rule has nothing to replace.
+    """
+    md = MarkdownIt(options_update={"linkify": True}).enable("linkify")
+    md.inline.ruler.disable("linkify")
+    return md
+
+
+def test_many_linkified_text_tokens_are_not_quadratic():
+    """Many separate text tokens with links in one block must not be quadratic.
 
     The core rule used to splice each match into the inline token's children
     with `arrayReplaceAt`, rebuilding the whole list every time, which is
     quadratic in the number of matches.  This input exceeds the suite's 10 s
     timeout without the single-pass rebuild.
     """
-    md = MarkdownIt(options_update={"linkify": True}).enable("linkify")
-    html = md.renderInline("*x* a.com " * 20_000)
+    md = _core_linkify_only()
+    html = md.renderInline("*x* http://a.com " * 20_000)
     assert html.count('<a href="http://a.com">') == 20_000
     assert html.count("<em>x</em>") == 20_000
 
@@ -76,8 +87,11 @@ def test_many_linkified_text_tokens_are_linear():
 def test_linkify_keeps_token_order_across_several_text_tokens():
     """The single-pass rebuild must keep the children in source order, and
     leave the tokens it skips (markdown and html links) untouched."""
-    md = MarkdownIt(options_update={"linkify": True}).enable("linkify")
-    src = "a.com *e* [t](b.com) <a href='c.com'>c.com</a> d.com"
+    md = _core_linkify_only()
+    src = (
+        "http://a.com *e* [t](http://b.com) "
+        "<a href='http://c.com'>http://c.com</a> http://d.com"
+    )
     children = md.parseInline(src)[0].children
     assert children is not None
     assert [(t.type, t.markup, t.level) for t in children] == [
@@ -100,6 +114,11 @@ def test_linkify_keeps_token_order_across_several_text_tokens():
         ("link_open", "linkify", 0),
         ("text", "", 1),
         ("link_close", "linkify", 0),
+    ]
+    assert [t.attrs.get("href") for t in children if t.type == "link_open"] == [
+        "http://a.com",
+        "http://b.com",
+        "http://d.com",
     ]
 
 

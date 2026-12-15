@@ -5,8 +5,9 @@ from .state_inline import StateInline
 # RFC3986: scheme = ALPHA *( ALPHA / DIGIT / "+" / "-" / "." )
 #
 # The backscan for the scheme is bounded, so that a long run of scheme
-# characters before each `://` cannot make it quadratic.  No schema linkify-it
-# recognises is this long.
+# characters before each `://` cannot make it quadratic.  No built-in schema is
+# this long; as in markdown-it 15.0.1+, a custom schema longer than this (added
+# with `linkify.add()`) is left to the core linkify rule.
 MAX_SCHEME_LENGTH = 10
 
 
