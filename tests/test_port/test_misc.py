@@ -1,4 +1,5 @@
 from importlib.util import find_spec
+import re
 
 import pytest
 
@@ -51,6 +52,22 @@ def test_ordered_list_info():
     assert tokens[2].markup == "."
     assert tokens[3].info == "199"
     assert tokens[3].markup == "."
+
+
+@pytest.mark.parametrize(
+    "source,markup",
+    [
+        ("---", "---"),
+        ("***", "***"),
+        ("___", "___"),
+        ("- - -", "---"),
+        ("*****", "*****"),
+    ],
+)
+def test_hr_markup(source, markup):
+    """The hr markup repeats the marker once per marker character, as in markdown-it."""
+    tokens = MarkdownIt("commonmark").parse(source)
+    assert [(t.type, t.markup) for t in tokens] == [("hr", markup)]
 
 
 @pytest.mark.parametrize("editable", [False, True])
@@ -133,3 +150,10 @@ def test_backtick_closer_ending_at_pos_max():
         ("code_inline", "a", "``")
     ]
     assert state.pos == 5
+
+
+def test_escape_re():
+    """``utils.escapeRE`` backslash-escapes regex characters, as upstream does."""
+    escaped = MarkdownIt().utils.escapeRE("a.b*c$")
+    assert escaped == r"a\.b\*c\$"
+    assert re.fullmatch(escaped, "a.b*c$")

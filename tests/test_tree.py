@@ -85,6 +85,22 @@ def test_tree_to_tokens_replaced_empty_inline_children():
     assert md.renderer.render(tree.to_tokens(), md.options, {}) == "<em>new</em>"
 
 
+def test_tree_to_tokens_adds_children_to_token_with_none() -> None:
+    """Going from no child list to a populated one survives conversion."""
+    md = MarkdownIt()
+    original = Token("inline", "", 0)
+    tree = SyntaxTreeNode([original])
+    assert tree.to_tokens()[0] is original
+
+    child = Token("text", "", 0, content="new")
+    tree[0].children.append(SyntaxTreeNode([child], create_root=False))
+
+    result = tree.to_tokens()
+    assert result[0].children == [child]
+    assert md.renderer.render(result, md.options, {}) == "new"
+    assert original.children is None
+
+
 def test_tree_to_tokens_leaves_original_tokens_unchanged():
     """Edits reach the output of ``to_tokens``, not the tokens the tree came from.
 
