@@ -1,11 +1,5 @@
 # Change Log
 
-## Unreleased
-
-### 🐛 Fixed
-
-* 🐛 Fix `MarkdownIt.add_render_rule` to accept callable render rules that are not descriptors, such as callable objects, or `functools.partial` before Python 3.14.
-
 ## 4.3.0 - 2026-11-10
 
 This release fixes two quadratic-time parsing paths that let crafted input stall rendering for minutes (security),
