@@ -89,3 +89,18 @@ def test_comment_text_may_end_with_hyphen(src):
     """CommonMark 0.31 only forbids ``-->`` inside the text of an HTML comment."""
     assert MarkdownIt("commonmark").renderInline(src) == src
     assert MarkdownIt("commonmark").render(f"x {src} y") == f"<p>x {src} y</p>\n"
+
+
+@pytest.mark.timeout(5)
+@pytest.mark.parametrize("unit", ["<!--", "<!-- a -"])
+def test_comment_openers_before_one_closer_are_not_quadratic(unit):
+    """Many comment openers followed by a single ``-->`` must stay fast.
+
+    With the previous comment grammar a comment whose text ends in ``-`` could
+    not match, so once a ``-->`` occurred later in the input, every opener ran a
+    regex that scanned to the end of the input and then failed: quadratic time,
+    taking minutes for these inputs. Now the first opener matches up to the
+    first ``-->``, which here is the whole input.
+    """
+    src = "x " + unit * 20_000 + "-->"
+    assert MarkdownIt("commonmark").render(src) == "<p>" + src + "</p>\n"
