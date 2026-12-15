@@ -10,11 +10,18 @@ double_quoted = '"[^"]*"'
 
 attr_value = "(?:" + unquoted + "|" + single_quoted + "|" + double_quoted + ")"
 
-attribute = "(?:\\s+" + attr_name + "(?:\\s*=\\s*" + attr_value + ")?)"
+# Whitespace allowed inside tags by spec (ASCII only, as in markdown-it 15.1.0:
+# a Unicode `\s` overlaps `unquoted`, which made failed matches backtrack
+# exponentially)
+ws = "[ \\t\\n\\r]"
 
-open_tag = "<[A-Za-z][A-Za-z0-9\\-]*" + attribute + "*\\s*\\/?>"
+attribute = (
+    "(?:" + ws + "+" + attr_name + "(?:" + ws + "*=" + ws + "*" + attr_value + ")?)"
+)
 
-close_tag = "<\\/[A-Za-z][A-Za-z0-9\\-]*\\s*>"
+open_tag = "<[A-Za-z][A-Za-z0-9\\-]*" + attribute + "*" + ws + "*\\/?>"
+
+close_tag = "<\\/[A-Za-z][A-Za-z0-9\\-]*" + ws + "*>"
 comment = "<!---?>|<!--[\\s\\S]*?-->"
 processing = "<[?][\\s\\S]*?[?]>"
 declaration = "<![A-Za-z][^>]*>"
