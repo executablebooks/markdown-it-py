@@ -141,3 +141,12 @@ def test_link_label_with_linkify_disabled(preset):
     md = MarkdownIt(preset, {"linkify": False})
     text = "abcdefgh[http://s://"
     assert md.renderInline(text) == text
+
+
+@pytest.mark.parametrize("prefix", ["\N{LATIN SMALL LETTER LONG S}", "\N{KELVIN SIGN}"])
+def test_linkify_scheme_is_ascii_only(prefix):
+    """Letters that case-fold to ASCII are not scheme characters."""
+    mdit = MarkdownIt(options_update={"linkify": True}).enable("linkify")
+    assert mdit.render(f"{prefix}http://example.com") == (
+        f'<p>{prefix}<a href="http://example.com">http://example.com</a></p>\n'
+    )
