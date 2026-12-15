@@ -107,7 +107,7 @@ class SyntaxTreeNode:
         """
 
         def recursive_collect_tokens(node: Self, token_list: list[Token]) -> None:
-            if node.type == "root":
+            if node.is_root:
                 for child in node.children:
                     recursive_collect_tokens(child, token_list)
             elif node.token:
