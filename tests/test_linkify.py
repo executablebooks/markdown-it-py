@@ -101,3 +101,43 @@ def test_linkify_keeps_token_order_across_several_text_tokens():
         ("text", "", 1),
         ("link_close", "linkify", 0),
     ]
+
+
+@pytest.mark.parametrize(
+    "scheme,prefix_length",
+    [("http", 8), ("http", 9), ("https", 9), ("https", 10), ("ftp", 7), ("ftp", 8)],
+)
+@pytest.mark.parametrize(
+    "source,expected",
+    [
+        ("{prefix}[{url}", "{prefix}[{link}"),
+        ("{prefix}[{url}]", "{prefix}[{link}]"),
+        (
+            "{prefix}[{url}](https://example.org)",
+            '{prefix}<a href="https://example.org">{url}</a>',
+        ),
+        (
+            "{prefix}![{url}](image.png)",
+            '{prefix}<img src="image.png" alt="{url}" />',
+        ),
+    ],
+    ids=["unclosed", "closed", "link", "image"],
+)
+def test_linkify_in_link_label(scheme, prefix_length, source, expected):
+    """Link-label lookahead must not stall on a stale pending scheme (#470)."""
+    md = MarkdownIt("gfm-like")
+    prefix = "a" * prefix_length
+    url = f"{scheme}://s://"
+    link = f'<a href="{scheme}://s">{scheme}://s</a>://'
+    text = source.format(prefix=prefix, url=url)
+    expected = expected.format(prefix=prefix, url=url, link=link)
+    assert md.renderInline(text) == expected
+    assert md.render(text) == f"<p>{expected}</p>\n"
+
+
+@pytest.mark.parametrize("preset", ["commonmark", "gfm-like"])
+def test_link_label_with_linkify_disabled(preset):
+    """The progress check must not require linkifying ordinary label text."""
+    md = MarkdownIt(preset, {"linkify": False})
+    text = "abcdefgh[http://s://"
+    assert md.renderInline(text) == text
