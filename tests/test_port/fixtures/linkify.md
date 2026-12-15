@@ -165,6 +165,13 @@ mailto:test@xn--n3h.net
 <p><a href="mailto:test@xn--n3h.net">mailto:test@☃.net</a></p>
 .
 
+emails with an uppercase scheme keep the punycode domain
+.
+MAILTO:foo@xn--e1afmkfd.com
+.
+<p><a href="MAILTO:foo@xn--e1afmkfd.com">MAILTO:foo@xn--e1afmkfd.com</a></p>
+.
+
 
 typorgapher should not break href
 .
