@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797378568022,
+  "lastUpdate": 1797378948848,
   "repoUrl": "https://github.com/executablebooks/markdown-it-py",
   "xAxis": "id",
   "oneChartGroups": [
@@ -32567,6 +32567,84 @@ window.BENCHMARK_DATA = {
             "range": "stddev: 0.0075206",
             "group": "packages",
             "extra": "mean: 459.76 msec\nrounds: 20"
+          }
+        ]
+      },
+      {
+        "cpu": {
+          "speed": "0.00",
+          "cores": 4,
+          "physicalCores": 2,
+          "processors": 1
+        },
+        "extra": {
+          "pythonVersion": "3.10.22"
+        },
+        "commit": {
+          "id": "71e263029d6e98d693eb34157a93c900e9a389d9",
+          "message": "🐛 FIX: Exponential backtracking in HTML tag regexps (#513)\n\nPort of upstream markdown-it d685772 (15.1.0, also in 14.3.4): whitespace inside an HTML tag (between attributes, around `=`, before `>`) is now ASCII `[ \\t\\n\\r]`, not `\\s`, which removes exponential backtracking on tags holding non-ASCII spaces and follows the spec and markdown-it 15.1.0 on what is a tag.",
+          "timestamp": "2026-12-16T00:54:56+01:00",
+          "url": "https://github.com/executablebooks/markdown-it-py/commit/71e263029d6e98d693eb34157a93c900e9a389d9",
+          "distinct": true,
+          "tree_id": "e639d1a5f5a57b537c7e6018f2c3e6ed3b2e00ee"
+        },
+        "date": 1797378947558,
+        "benches": [
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_py",
+            "value": 15.290015879945198,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0039554",
+            "group": "packages",
+            "extra": "mean: 65.402 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_pyrs",
+            "value": 257.0548478056751,
+            "unit": "iter/sec",
+            "range": "stddev: 0.000022331",
+            "group": "packages",
+            "extra": "mean: 3.8902 msec\nrounds: 160"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistune",
+            "value": 21.617362463704833,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0025457",
+            "group": "packages",
+            "extra": "mean: 46.259 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown",
+            "value": 12.599111437714225,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00053633",
+            "group": "packages",
+            "extra": "mean: 79.371 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown_extra",
+            "value": 9.027982212359339,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0032244",
+            "group": "packages",
+            "extra": "mean: 110.77 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistletoe",
+            "value": 11.807769616905508,
+            "unit": "iter/sec",
+            "range": "stddev: 0.014184",
+            "group": "packages",
+            "extra": "mean: 84.690 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_panflute",
+            "value": 2.033761071989259,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0054527",
+            "group": "packages",
+            "extra": "mean: 491.70 msec\nrounds: 20"
           }
         ]
       }
