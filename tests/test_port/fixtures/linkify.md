@@ -172,6 +172,13 @@ MAILTO:foo@xn--e1afmkfd.com
 <p><a href="MAILTO:foo@xn--e1afmkfd.com">MAILTO:foo@xn--e1afmkfd.com</a></p>
 .
 
+an email with a colon in its local part keeps the @ in the link text
+.
+0-a.commailto:@0example.org
+.
+<p><a href="mailto:0-a.commailto:@0example.org">0-a.commailto:@0example.org</a></p>
+.
+
 
 typorgapher should not break href
 .
