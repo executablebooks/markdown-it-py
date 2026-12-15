@@ -106,3 +106,45 @@ def test_quoted_empty_last_line(input, expected):
     """
     md = MarkdownIt("commonmark")
     assert md.render(input) == expected
+
+
+@pytest.mark.parametrize(
+    "input,fence_map,content",
+    [
+        ("> ```\n>", [0, 2], ""),
+        ("> ```\n> ", [0, 2], ""),
+        ("> ```\n>  ", [0, 2], " "),
+        ("> ```\n>\t", [0, 2], "\t"),
+        (">```\n>\t", [0, 2], "\t"),
+        ("> ~~~\n> a\n>  ", [0, 3], "a\n "),
+        ("> ```\n>   x\n>\t\t", [0, 3], "  x\n\t\t"),
+        ("> > ```\n> >  ", [0, 2], " "),
+        ("- > ```\n  >  ", [0, 2], " "),
+        ("1. > ~~~\n   >\t", [0, 2], "\t"),
+        ("> - ```\n>     ", [0, 2], "  "),
+    ],
+)
+def test_fence_keeps_quoted_blank_last_line(input, fence_map, content):
+    """An unclosed fence keeps a quoted blank last line, with no newline after it,
+    as its last line of content. That line starts at the end of the source.
+    The expected values are those of markdown-it 14.1.0 and 15.1.0 (JS).
+    """
+    tokens = [t for t in MarkdownIt("commonmark").parse(input) if t.type == "fence"]
+    assert [(t.map, t.content) for t in tokens] == [(fence_map, content)]
+
+
+@pytest.mark.parametrize(
+    "input,fence_map,content",
+    [
+        ("> ```\n>\n> x", [0, 3], "\nx"),
+        ("> ```\n> ```", [0, 2], ""),
+        ("```\n  ", [0, 1], ""),
+    ],
+)
+def test_fence_end_of_source_unchanged(input, fence_map, content):
+    """Fences whose last line is not a quoted blank line at the end of the source:
+    a blank line before content, a closing fence, and an unquoted whitespace-only
+    last line (which is not a line at all). Values from markdown-it 15.1.0 (JS).
+    """
+    tokens = [t for t in MarkdownIt("commonmark").parse(input) if t.type == "fence"]
+    assert [(t.map, t.content) for t in tokens] == [(fence_map, content)]
