@@ -12,6 +12,10 @@ from .state_core import StateCore
 QUOTE_TEST_RE = re.compile(r"['\"]")
 QUOTE_RE = re.compile(r"['\"]")
 APOSTROPHE = "\u2019"  # ’
+# Caps memory on malicious input: once this many opening quotes are unmatched,
+# a further opener leaves the whole block untouched (as in markdown-it 14.3.2 /
+# 15.0.2)
+MAX_OPENERS = 1000
 
 
 def replaceAt(string: str, index: int, ch: str) -> str:
@@ -175,6 +179,8 @@ def process_inlines(tokens: list[Token], state: StateCore) -> None:
                     continue
 
             if canOpen:
+                if len(stack) >= MAX_OPENERS:
+                    return
                 # index of the nearest opener below this one of the other kind
                 other = len(stack) - 1
                 if stack and stack[-1]["single"] == isSingle:
