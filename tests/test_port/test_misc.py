@@ -173,3 +173,33 @@ def test_escape_re():
     escaped = MarkdownIt().utils.escapeRE("a.b*c$")
     assert escaped == r"a\.b\*c\$"
     assert re.fullmatch(escaped, "a.b*c$")
+
+
+@pytest.mark.parametrize(
+    ("src", "expected"),
+    [
+        pytest.param(
+            "> a\n    > b\n",
+            "<blockquote>\n<p>a\n&gt; b</p>\n</blockquote>\n",
+            id="paragraph",
+        ),
+        pytest.param(
+            "- > a\n      > b\n",
+            "<ul>\n<li>\n<blockquote>\n<p>a\n&gt; b</p>\n</blockquote>\n</li>\n</ul>\n",
+            id="list-item",
+        ),
+    ],
+)
+def test_blockquote_marker_needs_indent_below_four(src, expected):
+    """A block quote marker may be indented by at most three spaces
+    (CommonMark 5.1), so a ``>`` indented by four or more spaces on a
+    continuation line stays literal text instead of being treated as
+    a marker (issue #473)."""
+    md = MarkdownIt("commonmark")
+    assert md.render(src) == expected
+
+
+def test_blockquote_marker_three_space_indent_still_works():
+    """A marker indented by less than four spaces still belongs to the quote."""
+    md = MarkdownIt("commonmark")
+    assert md.render("> a\n   > b\n") == "<blockquote>\n<p>a\nb</p>\n</blockquote>\n"
