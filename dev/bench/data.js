@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797379719130,
+  "lastUpdate": 1797380076379,
   "repoUrl": "https://github.com/executablebooks/markdown-it-py",
   "xAxis": "id",
   "oneChartGroups": [
@@ -32801,6 +32801,84 @@ window.BENCHMARK_DATA = {
             "range": "stddev: 0.0093957",
             "group": "packages",
             "extra": "mean: 443.47 msec\nrounds: 20"
+          }
+        ]
+      },
+      {
+        "cpu": {
+          "speed": "0.00",
+          "cores": 4,
+          "physicalCores": 2,
+          "processors": 1
+        },
+        "extra": {
+          "pythonVersion": "3.10.22"
+        },
+        "commit": {
+          "id": "9ea2be00af6980fdd26ca23ead7b071b21280941",
+          "message": "🐛 FIX: IndexError in getLines on a quoted empty last line (#514)\n\n`StateBlock.getLines` now stops at the end of the source, so an HTML block (or a plugin rule collecting indented lines) inside a container no longer reads past the end when the last quoted line is empty and has no newline. Only inputs that raised before change: they now give markdown-it 15.1.0's output.",
+          "timestamp": "2026-12-16T01:13:38+01:00",
+          "url": "https://github.com/executablebooks/markdown-it-py/commit/9ea2be00af6980fdd26ca23ead7b071b21280941",
+          "distinct": true,
+          "tree_id": "01cf0d74dfd1f0f0fbb7429f238b2d1f4da9935e"
+        },
+        "date": 1797380075313,
+        "benches": [
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_py",
+            "value": 10.054216740411386,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0049699",
+            "group": "packages",
+            "extra": "mean: 99.461 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_pyrs",
+            "value": 187.48994268474206,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00039929",
+            "group": "packages",
+            "extra": "mean: 5.3336 msec\nrounds: 111"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistune",
+            "value": 14.935292219177395,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0043713",
+            "group": "packages",
+            "extra": "mean: 66.956 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown",
+            "value": 8.22281391425832,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00069758",
+            "group": "packages",
+            "extra": "mean: 121.61 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown_extra",
+            "value": 6.051840279888269,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0046293",
+            "group": "packages",
+            "extra": "mean: 165.24 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistletoe",
+            "value": 7.04275200413779,
+            "unit": "iter/sec",
+            "range": "stddev: 0.035771",
+            "group": "packages",
+            "extra": "mean: 141.99 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_panflute",
+            "value": 1.3700467095614481,
+            "unit": "iter/sec",
+            "range": "stddev: 0.012429",
+            "group": "packages",
+            "extra": "mean: 729.90 msec\nrounds: 20"
           }
         ]
       }
