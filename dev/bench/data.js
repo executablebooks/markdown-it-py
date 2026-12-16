@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797426823943,
+  "lastUpdate": 1797427214714,
   "repoUrl": "https://github.com/executablebooks/markdown-it-py",
   "xAxis": "id",
   "oneChartGroups": [
@@ -33971,6 +33971,84 @@ window.BENCHMARK_DATA = {
             "range": "stddev: 0.0069400",
             "group": "packages",
             "extra": "mean: 585.55 msec\nrounds: 20"
+          }
+        ]
+      },
+      {
+        "cpu": {
+          "speed": "0.00",
+          "cores": 4,
+          "physicalCores": 2,
+          "processors": 1
+        },
+        "extra": {
+          "pythonVersion": "3.10.22"
+        },
+        "commit": {
+          "id": "059ebebd9c027e4b48044ce0b0c9471f7b4ce24e",
+          "message": "🐛 FIX: Respect xhtmlOut when rendering task-list checkboxes (#489)\n\nThe task-list checkbox was the only void tag the HTML renderer wrote by hand\nwithout honouring `xhtmlOut`, so `gfm-like2` output, where the option is on,\nmixed `<br />` and `<hr />` with an unclosed `<input>` that XML parsers\nreject. The checkbox now ends in ` />` when `xhtmlOut` is on and in `>` when\nit is off.",
+          "timestamp": "2026-12-16T14:19:11+01:00",
+          "url": "https://github.com/executablebooks/markdown-it-py/commit/059ebebd9c027e4b48044ce0b0c9471f7b4ce24e",
+          "distinct": true,
+          "tree_id": "51655d2eef3bd0a4d2cae851165b820ada8b451d"
+        },
+        "date": 1797427213200,
+        "benches": [
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_py",
+            "value": 9.320413738683506,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0037565",
+            "group": "packages",
+            "extra": "mean: 107.29 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_pyrs",
+            "value": 200.39200173923672,
+            "unit": "iter/sec",
+            "range": "stddev: 0.000043848",
+            "group": "packages",
+            "extra": "mean: 4.9902 msec\nrounds: 118"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistune",
+            "value": 13.197270582202282,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0021931",
+            "group": "packages",
+            "extra": "mean: 75.773 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown",
+            "value": 7.718926103185952,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0012458",
+            "group": "packages",
+            "extra": "mean: 129.55 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown_extra",
+            "value": 5.545383410763335,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0092592",
+            "group": "packages",
+            "extra": "mean: 180.33 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistletoe",
+            "value": 7.275121245288256,
+            "unit": "iter/sec",
+            "range": "stddev: 0.017671",
+            "group": "packages",
+            "extra": "mean: 137.45 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_panflute",
+            "value": 1.3747521570347394,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0093780",
+            "group": "packages",
+            "extra": "mean: 727.40 msec\nrounds: 20"
           }
         ]
       }
