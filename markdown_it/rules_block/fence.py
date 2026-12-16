@@ -102,11 +102,11 @@ def make_fence_rule(
                 #  test
                 break
 
-            try:
-                if state.src[pos] != marker:
-                    continue
-            except IndexError:
-                break
+            if pos >= maximum or state.src[pos] != marker:
+                # A blank line is fence content. That includes a quoted blank last
+                # line, which can start at the end of the source: upstream reads
+                # NaN there, which is not the marker, and continues.
+                continue
 
             if state.is_code_block(nextLine):
                 continue
