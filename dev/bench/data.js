@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797425783855,
+  "lastUpdate": 1797426116541,
   "repoUrl": "https://github.com/executablebooks/markdown-it-py",
   "xAxis": "id",
   "oneChartGroups": [
@@ -33737,6 +33737,84 @@ window.BENCHMARK_DATA = {
             "range": "stddev: 0.017262",
             "group": "packages",
             "extra": "mean: 470.13 msec\nrounds: 20"
+          }
+        ]
+      },
+      {
+        "cpu": {
+          "speed": "0.00",
+          "cores": 4,
+          "physicalCores": 2,
+          "processors": 1
+        },
+        "extra": {
+          "pythonVersion": "3.10.22"
+        },
+        "commit": {
+          "id": "e1a3f5f6e511812843e920a723c1a5ec077effef",
+          "message": "🐛 FIX: Require whitespace before a multiline reference title (#480)\n\nA reference definition whose title starts right after the destination, with\nno whitespace between them, was accepted when the title continued onto the\nnext line, because the separator check compared positions after the\ncontinuation lines had been read. The title's start is now recorded before\nthat, as in markdown-it 15.0.3, so such lines stay a paragraph. Adds\nupstream's test.\n\nCloses #479",
+          "timestamp": "2026-12-16T14:00:59+01:00",
+          "url": "https://github.com/executablebooks/markdown-it-py/commit/e1a3f5f6e511812843e920a723c1a5ec077effef",
+          "distinct": true,
+          "tree_id": "5233a2c93d014b37edd5640d8ec8add681186824"
+        },
+        "date": 1797426114712,
+        "benches": [
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_py",
+            "value": 13.1231197731215,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0037708",
+            "group": "packages",
+            "extra": "mean: 76.201 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_pyrs",
+            "value": 247.07276020503295,
+            "unit": "iter/sec",
+            "range": "stddev: 0.000098850",
+            "group": "packages",
+            "extra": "mean: 4.0474 msec\nrounds: 146"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistune",
+            "value": 19.25090855023804,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0029505",
+            "group": "packages",
+            "extra": "mean: 51.946 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown",
+            "value": 10.704195587815322,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0012038",
+            "group": "packages",
+            "extra": "mean: 93.421 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown_extra",
+            "value": 7.868708285705355,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0037175",
+            "group": "packages",
+            "extra": "mean: 127.09 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistletoe",
+            "value": 9.646077385541922,
+            "unit": "iter/sec",
+            "range": "stddev: 0.018694",
+            "group": "packages",
+            "extra": "mean: 103.67 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_panflute",
+            "value": 1.7834724186857727,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0069578",
+            "group": "packages",
+            "extra": "mean: 560.70 msec\nrounds: 20"
           }
         ]
       }
