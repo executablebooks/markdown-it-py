@@ -46,3 +46,19 @@ def test_trailing_whitespace_line_not_in_html_block():
     assert md.render("<style>\n\nfoo\n  ") == "<style>\n\nfoo\n"
     tokens = md.parse("- a\n  ")
     assert tokens[0].map == [0, 1]
+
+
+@pytest.mark.parametrize("keep_last_lf", [True, False])
+@pytest.mark.parametrize("indent", [0, 2, 4])
+def test_get_lines_line_at_end_of_source(indent, keep_last_lf):
+    """``getLines`` on a line that starts at the end of the source returns "".
+
+    The blockquote rule moves the start of a quoted line past its ``>``, so for a
+    last line ``>`` with no newline after it, the line starts at ``len(src)``.
+    Block rules (and plugins) that collect lines with an indent must still get "".
+    """
+    src = "a\n>"
+    state = StateBlock(src, MarkdownIt(), {}, [])
+    state.bMarks[1] = len(src)  # as the blockquote rule leaves it
+    assert state.getLines(1, 2, indent, keep_last_lf) == ""
+    assert state.getLines(0, 2, indent, keep_last_lf) == "a\n"
