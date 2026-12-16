@@ -63,3 +63,17 @@ def test_multiline_reference_title_requires_whitespace() -> None:
         [2, 4],
     ]
     assert "references" not in env
+
+
+def test_reference_title_continued_on_next_line_requires_whitespace() -> None:
+    """Upstream markdown-it's misc test of the same fix (markdown-it 15.0.3).
+
+    ``js-default`` matches upstream's ``markdownit()``, which has html off.
+    """
+    md = MarkdownIt("js-default")
+    assert md.render('- [ref]: <url>"open\n  close"') == (
+        "<ul>\n<li>[ref]: &lt;url&gt;&quot;open\nclose&quot;</li>\n</ul>\n"
+    )
+    assert md.render('[ref]: <url> "open\nclose"\n\n[ref]') == (
+        '<p><a href="url" title="open\nclose">ref</a></p>\n'
+    )
