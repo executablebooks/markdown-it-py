@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797427578269,
+  "lastUpdate": 1797427981844,
   "repoUrl": "https://github.com/executablebooks/markdown-it-py",
   "xAxis": "id",
   "oneChartGroups": [
@@ -34127,6 +34127,84 @@ window.BENCHMARK_DATA = {
             "range": "stddev: 0.018247",
             "group": "packages",
             "extra": "mean: 424.29 msec\nrounds: 20"
+          }
+        ]
+      },
+      {
+        "cpu": {
+          "speed": "0.00",
+          "cores": 4,
+          "physicalCores": 2,
+          "processors": 1
+        },
+        "extra": {
+          "pythonVersion": "3.10.22"
+        },
+        "commit": {
+          "id": "92826b97b170b70fb8002d4b6e726bc8afe65cd3",
+          "message": "🐛 FIX: Restore active rules when reset_rules exits on an exception (#508)\n\nWhen the body of a `with md.reset_rules():` block raised, the rules it had\ndisabled stayed disabled, so a parser reused after a caught error kept the\ntemporary settings. The restore now runs in a `finally` clause. Tests check\nall four rule chains after an exception, and after a KeyboardInterrupt.",
+          "timestamp": "2026-12-16T14:31:58+01:00",
+          "url": "https://github.com/executablebooks/markdown-it-py/commit/92826b97b170b70fb8002d4b6e726bc8afe65cd3",
+          "distinct": true,
+          "tree_id": "a7d74a6b092bf773316a4a348108d00f041ee2a6"
+        },
+        "date": 1797427980407,
+        "benches": [
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_py",
+            "value": 10.342056303836205,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0042208",
+            "group": "packages",
+            "extra": "mean: 96.693 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_pyrs",
+            "value": 190.90471572009344,
+            "unit": "iter/sec",
+            "range": "stddev: 0.000041198",
+            "group": "packages",
+            "extra": "mean: 5.2382 msec\nrounds: 112"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistune",
+            "value": 15.646271264691624,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0028909",
+            "group": "packages",
+            "extra": "mean: 63.913 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown",
+            "value": 8.286110578540939,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0017582",
+            "group": "packages",
+            "extra": "mean: 120.68 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown_extra",
+            "value": 6.178903440053478,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0058733",
+            "group": "packages",
+            "extra": "mean: 161.84 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistletoe",
+            "value": 7.811404426118656,
+            "unit": "iter/sec",
+            "range": "stddev: 0.020759",
+            "group": "packages",
+            "extra": "mean: 128.02 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_panflute",
+            "value": 1.4213402377749706,
+            "unit": "iter/sec",
+            "range": "stddev: 0.010450",
+            "group": "packages",
+            "extra": "mean: 703.56 msec\nrounds: 20"
           }
         ]
       }
