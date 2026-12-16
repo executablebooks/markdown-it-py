@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797428363788,
+  "lastUpdate": 1797428811313,
   "repoUrl": "https://github.com/executablebooks/markdown-it-py",
   "xAxis": "id",
   "oneChartGroups": [
@@ -34283,6 +34283,84 @@ window.BENCHMARK_DATA = {
             "range": "stddev: 0.0078610",
             "group": "packages",
             "extra": "mean: 726.10 msec\nrounds: 20"
+          }
+        ]
+      },
+      {
+        "cpu": {
+          "speed": "0.00",
+          "cores": 4,
+          "physicalCores": 2,
+          "processors": 1
+        },
+        "extra": {
+          "pythonVersion": "3.10.22"
+        },
+        "commit": {
+          "id": "44b9eacc3fe096b8355c3e43b0d504cb1c22ffce",
+          "message": "🐛 FIX: Bind callable render rules that are not descriptors (#511)\n\nadd_render_rule bound every rule with `function.__get__`, so a callable\nobject raised AttributeError, and so did a functools.partial before Python\n3.13. On 3.13, partial has a __get__ that warns and returns it unbound, so\nthe rule failed at render time. Rules with no __get__, and every partial,\nare now bound with MethodType; plain functions and other descriptors are\nbound as before. Tests cover a partial, a callable object and a bound method.",
+          "timestamp": "2026-12-16T14:45:47+01:00",
+          "url": "https://github.com/executablebooks/markdown-it-py/commit/44b9eacc3fe096b8355c3e43b0d504cb1c22ffce",
+          "distinct": true,
+          "tree_id": "93bc285011aaae338315693be96f1851223604ea"
+        },
+        "date": 1797428810101,
+        "benches": [
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_py",
+            "value": 9.500953807640737,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0038522",
+            "group": "packages",
+            "extra": "mean: 105.25 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_pyrs",
+            "value": 201.80189458938264,
+            "unit": "iter/sec",
+            "range": "stddev: 0.000063376",
+            "group": "packages",
+            "extra": "mean: 4.9554 msec\nrounds: 118"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistune",
+            "value": 13.768441349662146,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0030148",
+            "group": "packages",
+            "extra": "mean: 72.630 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown",
+            "value": 7.968484779753996,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00086996",
+            "group": "packages",
+            "extra": "mean: 125.49 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown_extra",
+            "value": 5.716446333374036,
+            "unit": "iter/sec",
+            "range": "stddev: 0.010060",
+            "group": "packages",
+            "extra": "mean: 174.93 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistletoe",
+            "value": 7.662471220007132,
+            "unit": "iter/sec",
+            "range": "stddev: 0.013667",
+            "group": "packages",
+            "extra": "mean: 130.51 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_panflute",
+            "value": 1.428180163517731,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0081443",
+            "group": "packages",
+            "extra": "mean: 700.19 msec\nrounds: 20"
           }
         ]
       }
