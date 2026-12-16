@@ -1,7 +1,7 @@
 # Lists
 import logging
 
-from ..common.utils import isStrSpace
+from ..common.utils import ASCII_TRIM_CHARS, isStrSpace
 from .state_block import StateBlock
 
 LOGGER = logging.getLogger(__name__)
@@ -284,7 +284,9 @@ def list_block(state: StateBlock, startLine: int, endLine: int, silent: bool) ->
             and firstBlock[1].type == "inline"
         ):
             state.tokens[itemTokIdx].meta["checked"] = checked
-            firstBlock[1].content = firstBlock[1].content[4:]
+            # Drop the marker and the whitespace after it, as the paragraph rule
+            # trims its content (ASCII whitespace only: a leading U+3000 is text).
+            firstBlock[1].content = firstBlock[1].content[3:].lstrip(ASCII_TRIM_CHARS)
 
         # If any of list item is tight, mark list as tight
         if (not state.tight) or prevEmptyEnd:
