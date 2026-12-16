@@ -348,6 +348,11 @@ def _detect_alert(state: StateBlock, startLine: int) -> str | None:
 
     Returns the alert type string (e.g. ``"NOTE"``) or ``None``.
     """
+    # A marker indented far enough to be an indented code block inside the
+    # quote (e.g. ``>     [!NOTE]``) is code, not an alert.
+    if state.is_code_block(startLine):
+        return None
+
     pos = state.bMarks[startLine] + state.tShift[startLine]
     maximum = state.eMarks[startLine]
     src = state.src
