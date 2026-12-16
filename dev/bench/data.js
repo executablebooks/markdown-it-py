@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797429153211,
+  "lastUpdate": 1797431276282,
   "repoUrl": "https://github.com/executablebooks/markdown-it-py",
   "xAxis": "id",
   "oneChartGroups": [
@@ -34439,6 +34439,84 @@ window.BENCHMARK_DATA = {
             "range": "stddev: 0.0044376",
             "group": "packages",
             "extra": "mean: 505.21 msec\nrounds: 20"
+          }
+        ]
+      },
+      {
+        "cpu": {
+          "speed": "2.80",
+          "cores": 4,
+          "physicalCores": 2,
+          "processors": 1
+        },
+        "extra": {
+          "pythonVersion": "3.10.22"
+        },
+        "commit": {
+          "id": "08b742a244a729969f627d749039567b9f5789ed",
+          "message": "🚀 RELEASE: v4.4.0 (#521)\n\nBump `__version__` to 4.4.0 and write the 4.4.0 changelog entry.\n\n**What is in 4.4.0**\n\n- Security: exponential-time matching of HTML tags holding non-ASCII\nwhitespace (#513), quadratic-time HTML comment\nscanning (#478), quadratic time in the linkify rules (#485, with #477),\nquadratic-time smart quotes (#481),\nan `IndexError` on a short quoted input (#514, with the follow-up #516),\nand the `linkify-it-py>=2.2.1` floor for the `linkify` extra (#515).\n- New: `Token.require_map()` (#483), the `highlight_verbatim` option\n(#488), and Python 3.15 support (#517).\n- Fixes: non-ASCII whitespace kept in headings and paragraphs (#469), a\nbackslash before a space (#482), reference definitions (#480, #484),\ntask lists (#491, #489), the CLI's encoding and byte order mark handling\n(#486, #509), `reset_rules()` (#508), empty rule lists in presets\n(#467),\ncallable render rules (#511), and fixes to autolinks, `hr` markup,\n`escapeRE` and `SyntaxTreeNode.to_tokens()` (#506, #504, #499, #505,\n#510).\n- Documentation: the built-in parsing rules (#507).\n\nSeveral of these change output, most of them to match markdown-it 15.1.0\nor CommonMark 0.31.2;\nthe changelog's upgrade notes give a before/after example for each.\nThis is the last minor release to support Python 3.10.\n\n**Before merging**\n\n- [x] the release date is set (2026-12-16; change it in `CHANGELOG.md`\nif the tag is later)\n- [x] MyST-Parser's CommonMark example 623 accepts the new comment\ngrammar (executablebooks/MyST-Parser#1262)\n- [ ] mdformat has been told about the U+3000 fixture change\n\nAfter merging, tag `v4.4.0` on the merge commit; the publish workflow\nbuilds and uploads to PyPI.",
+          "timestamp": "2026-12-16T15:26:51+01:00",
+          "url": "https://github.com/executablebooks/markdown-it-py/commit/08b742a244a729969f627d749039567b9f5789ed",
+          "distinct": true,
+          "tree_id": "68a30c57950c1f123a7277af09a87b19b6f7fc92"
+        },
+        "date": 1797431274707,
+        "benches": [
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_py",
+            "value": 10.50633390361551,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0042427",
+            "group": "packages",
+            "extra": "mean: 95.181 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_pyrs",
+            "value": 203.3733329815808,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00010052",
+            "group": "packages",
+            "extra": "mean: 4.9171 msec\nrounds: 131"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistune",
+            "value": 15.473385375233432,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0026349",
+            "group": "packages",
+            "extra": "mean: 64.627 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown",
+            "value": 8.86407003644988,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0015825",
+            "group": "packages",
+            "extra": "mean: 112.81 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown_extra",
+            "value": 6.538608701796005,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0037185",
+            "group": "packages",
+            "extra": "mean: 152.94 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistletoe",
+            "value": 8.257830113945241,
+            "unit": "iter/sec",
+            "range": "stddev: 0.017261",
+            "group": "packages",
+            "extra": "mean: 121.10 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_panflute",
+            "value": 1.5874421057869714,
+            "unit": "iter/sec",
+            "range": "stddev: 0.011631",
+            "group": "packages",
+            "extra": "mean: 629.94 msec\nrounds: 20"
           }
         ]
       }
