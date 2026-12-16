@@ -5,6 +5,9 @@ from .state_block import StateBlock
 
 LOGGER = logging.getLogger(__name__)
 
+# CommonMark limits reference labels to 999 Unicode code points.
+MAX_LABEL_LENGTH = 999
+
 
 def reference(state: StateBlock, startLine: int, _endLine: int, silent: bool) -> bool:
     LOGGER.debug(
@@ -28,7 +31,9 @@ def reference(state: StateBlock, startLine: int, _endLine: int, silent: bool) ->
 
     labelEnd = None
     pos = 1
-    while pos < maximum:
+    # ``string`` starts with the opening '[', so a label of MAX_LABEL_LENGTH
+    # code points closes at offset MAX_LABEL_LENGTH + 1.
+    while pos < maximum and pos <= MAX_LABEL_LENGTH + 1:
         ch = charCodeAt(string, pos)
         if ch == 0x5B:  # /* [ */
             return False
@@ -91,7 +96,6 @@ def reference(state: StateBlock, startLine: int, _endLine: int, silent: bool) ->
 
     # [label]:   destination   'title'
     #                       ^^^ skipping those spaces
-    start = pos
     while pos < maximum:
         ch = charCodeAt(string, pos)
         if ch == 0x0A:
@@ -107,6 +111,7 @@ def reference(state: StateBlock, startLine: int, _endLine: int, silent: bool) ->
 
     # [label]:   destination   'title'
     #                          ^^^^^^^ parse this
+    titleStart = pos
     titleRes = state.md.helpers.parseLinkTitle(string, pos, maximum, None)
     while titleRes.can_continue:
         if (lineContent := getNextLine(state, nextLine)) is None:
@@ -117,7 +122,7 @@ def reference(state: StateBlock, startLine: int, _endLine: int, silent: bool) ->
         nextLine += 1
         titleRes = state.md.helpers.parseLinkTitle(string, pos, maximum, titleRes)
 
-    if pos < maximum and start != pos and titleRes.ok:
+    if pos < maximum and titleStart != destEndPos and titleRes.ok:
         title = titleRes.str
         pos = titleRes.pos
     else:
