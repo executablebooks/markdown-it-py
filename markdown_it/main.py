@@ -212,7 +212,8 @@ class MarkdownIt:
 
     @contextmanager
     def reset_rules(self) -> Generator[None, None, None]:
-        """A context manager, that will reset the current enabled rules on exit."""
+        """A context manager that restores the enabled rules on exit,
+        including when the block raises an exception."""
         chain_rules = self.get_active_rules()
         try:
             yield
