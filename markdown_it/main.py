@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from collections.abc import Callable, Generator, Iterable, Mapping, MutableMapping
 from contextlib import contextmanager
+from functools import partial
+from types import MethodType
 from typing import Any, Literal, overload
 
 from . import helpers, presets
@@ -128,14 +130,16 @@ class MarkdownIt:
 
         self.set(options)
 
-        if "components" in config:
-            for name, component in config["components"].items():
-                rules = component.get("rules", None)
-                if rules:
-                    self[name].ruler.enableOnly(rules)
-                rules2 = component.get("rules2", None)
-                if rules2:
-                    self[name].ruler2.enableOnly(rules2)
+        components = config.get("components") or {}
+        # as in markdown-it 15.1.0: only core, block and inline have rules,
+        # only inline has rules2, and an empty list disables the chain
+        for name in ("core", "block", "inline"):
+            rules = (components.get(name) or {}).get("rules")
+            if rules is not None:
+                self[name].ruler.enableOnly(rules)
+        rules2 = (components.get("inline") or {}).get("rules2")
+        if rules2 is not None:
+            self.inline.ruler2.enableOnly(rules2)
 
         return self
 
@@ -212,13 +216,16 @@ class MarkdownIt:
 
     @contextmanager
     def reset_rules(self) -> Generator[None, None, None]:
-        """A context manager, that will reset the current enabled rules on exit."""
+        """A context manager that restores the enabled rules on exit,
+        including when the block raises an exception."""
         chain_rules = self.get_active_rules()
-        yield
-        for chain, rules in chain_rules.items():
-            if chain != "inline2":
-                self[chain].ruler.enableOnly(rules)
-        self.inline.ruler2.enableOnly(chain_rules["inline2"])
+        try:
+            yield
+        finally:
+            for chain, rules in chain_rules.items():
+                if chain != "inline2":
+                    self[chain].ruler.enableOnly(rules)
+            self.inline.ruler2.enableOnly(chain_rules["inline2"])
 
     def add_render_rule(
         self, name: str, function: Callable[..., Any], fmt: str = "html"
@@ -233,7 +240,19 @@ class MarkdownIt:
             rules, ``function`` will silently never be called.
         """
         if self.renderer.__output__ == fmt:
-            self.renderer.rules[name] = function.__get__(self.renderer)  # type: ignore
+            # functools.partial gained a __get__ in Python 3.13 that warns and
+            # returns the partial unbound, so bind it explicitly on every version
+            bind = (
+                None
+                if isinstance(function, partial)
+                else getattr(function, "__get__", None)
+            )
+            rule = (
+                bind(self.renderer)
+                if bind is not None
+                else MethodType(function, self.renderer)
+            )
+            self.renderer.rules[name] = rule  # type: ignore[attr-defined]
 
     def use(
         self, plugin: Callable[..., None], *params: Any, **options: Any

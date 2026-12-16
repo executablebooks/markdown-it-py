@@ -50,3 +50,30 @@ def test_inline_definitions(data_regression):
     src = '[a]: url "title"\n- [a]: url "title"'
     tokens = md.parse(src)
     data_regression.check([token.as_dict() for token in tokens])
+
+
+def test_multiline_reference_title_requires_whitespace() -> None:
+    """A title glued to its destination leaves both lines in the paragraph."""
+    md = MarkdownIt()
+    src = '[guide]\n\n[guide]: <guide.md>"First line\nsecond line"\n'
+    env: dict[str, object] = {}
+    tokens = md.parse(src, env)
+    assert [token.map for token in tokens if token.type == "paragraph_open"] == [
+        [0, 1],
+        [2, 4],
+    ]
+    assert "references" not in env
+
+
+def test_reference_title_continued_on_next_line_requires_whitespace() -> None:
+    """Upstream markdown-it's misc test of the same fix (markdown-it 15.0.3).
+
+    ``js-default`` matches upstream's ``markdownit()``, which has html off.
+    """
+    md = MarkdownIt("js-default")
+    assert md.render('- [ref]: <url>"open\n  close"') == (
+        "<ul>\n<li>[ref]: &lt;url&gt;&quot;open\nclose&quot;</li>\n</ul>\n"
+    )
+    assert md.render('[ref]: <url> "open\nclose"\n\n[ref]') == (
+        '<p><a href="url" title="open\nclose">ref</a></p>\n'
+    )

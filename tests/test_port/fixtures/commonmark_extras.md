@@ -880,3 +880,13 @@ foo
 <p>foo</p>
 <!bar baz>
 .
+
+Backslash before a space (CommonMark 0.31.2 6.1) keeps the backslash literal and
+does not consume the space, so two trailing spaces still form a hard line break (6.7)
+.
+a\  
+b
+.
+<p>a\<br />
+b</p>
+.
