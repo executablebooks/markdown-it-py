@@ -54,3 +54,23 @@ def test_whitespace_after_the_marker(text, checked, content):
     assert tokens[1].meta.get("checked") is checked
     assert tokens[3].content == content
     assert [child.type for child in tokens[3].children or []] == ["text"]
+
+
+@pytest.mark.parametrize(
+    ("text", "content"),
+    [
+        pytest.param("- [x] \n", "", id="empty-tight"),
+        pytest.param("- [x] \n\n- b\n", "", id="empty-loose"),
+        pytest.param("- [x] \nfoo\n", "foo", id="empty-then-lazy-line"),
+    ],
+)
+def test_task_with_no_text_on_its_line(text, content):
+    """A marker with nothing after it is still a task, with a paragraph to hold it.
+
+    A lazy line after it continues that paragraph, as in any list item.
+    """
+    md = MarkdownIt("gfm-like2", {"linkify": False})
+    tokens = md.parse(text)
+    assert tokens[1].meta["checked"] is True
+    assert tokens[2].type == "paragraph_open"
+    assert tokens[3].content == content
