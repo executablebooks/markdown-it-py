@@ -128,14 +128,16 @@ class MarkdownIt:
 
         self.set(options)
 
-        if "components" in config:
-            for name, component in config["components"].items():
-                rules = component.get("rules", None)
-                if rules:
-                    self[name].ruler.enableOnly(rules)
-                rules2 = component.get("rules2", None)
-                if rules2:
-                    self[name].ruler2.enableOnly(rules2)
+        components = config.get("components") or {}
+        # as in markdown-it 15.1.0: only core, block and inline have rules,
+        # only inline has rules2, and an empty list disables the chain
+        for name in ("core", "block", "inline"):
+            rules = (components.get(name) or {}).get("rules")
+            if rules is not None:
+                self[name].ruler.enableOnly(rules)
+        rules2 = (components.get("inline") or {}).get("rules2")
+        if rules2 is not None:
+            self.inline.ruler2.enableOnly(rules2)
 
         return self
 

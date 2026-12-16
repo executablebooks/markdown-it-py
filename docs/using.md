@@ -71,6 +71,12 @@ from markdown_it.presets import zero
 zero.make()
 ```
 
+In a custom preset's `components`, an empty `rules` list for `core`, `block` or `inline` disables all rules in that component.
+The same applies to the `inline` component's `rules2` list of post-processing rules; other keys are ignored.
+Omitting either list leaves the corresponding rules unchanged.
+An empty `core` or `block` list leaves nothing to parse a document with, as in markdown-it JS:
+`render` then returns an empty string (`core`) or raises an error for any non-blank input (`block`).
+
 ```{jupyter-execute}
 md = MarkdownIt("zero")
 md.options

@@ -7,7 +7,7 @@ from xml.etree import ElementTree as ET
 
 import pytest
 
-from markdown_it import MarkdownIt
+from markdown_it import MarkdownIt, presets
 from markdown_it.token import Token
 
 if TYPE_CHECKING:
@@ -108,6 +108,34 @@ def test_override_options():
     assert md.options["maxNesting"] == 20
     md = MarkdownIt("zero", {"maxNesting": 99})
     assert md.options["maxNesting"] == 99
+
+
+def test_preset_empty_rules() -> None:
+    """An empty preset rule list disables the entire specified chain."""
+    for component, key, chain in (
+        ("core", "rules", "core"),
+        ("block", "rules", "block"),
+        ("inline", "rules", "inline"),
+        ("inline", "rules2", "inline2"),
+    ):
+        config = presets.commonmark.make()
+        config["components"][component][key] = []
+
+        md = MarkdownIt(config)
+
+        assert md.get_active_rules()[chain] == []
+
+
+def test_preset_empty_inline_rules_render_literal_text() -> None:
+    """Custom presets can disable all inline markup without individual names."""
+    config = presets.commonmark.make()
+    config["components"]["inline"]["rules"] = []
+
+    md = MarkdownIt(config)
+
+    assert md.renderInline("**bold** [link](https://example.com)") == (
+        "**bold** [link](https://example.com)"
+    )
 
 
 def test_gfm_like2_tasklists_editable():
@@ -871,3 +899,26 @@ def test_normalize(src, expected):
     state = StateCore(src, MarkdownIt(), {})
     normalize(state)
     assert state.src == expected
+
+
+def test_preset_rule_list_without_a_ruler_is_ignored() -> None:
+    """Only core, block and inline have ``rules``, and only inline has ``rules2``.
+
+    As in markdown-it 15.1.0, a list for any other key is ignored,
+    so an empty list there does not raise.
+    """
+    expected = MarkdownIt("commonmark").get_active_rules()
+    for component, key in (
+        ("core", "rules2"),
+        ("block", "rules2"),
+        ("renderer", "rules"),
+        ("renderer", "rules2"),
+        ("other", "rules"),
+    ):
+        config = presets.commonmark.make()
+        config["components"].setdefault(component, {})[key] = []
+
+        md = MarkdownIt(config)
+
+        assert md.get_active_rules() == expected
+        assert md.render("*a*") == "<p><em>a</em></p>\n"
