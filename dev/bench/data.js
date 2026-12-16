@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797426498937,
+  "lastUpdate": 1797426823943,
   "repoUrl": "https://github.com/executablebooks/markdown-it-py",
   "xAxis": "id",
   "oneChartGroups": [
@@ -33893,6 +33893,84 @@ window.BENCHMARK_DATA = {
             "range": "stddev: 0.0048451",
             "group": "packages",
             "extra": "mean: 559.47 msec\nrounds: 20"
+          }
+        ]
+      },
+      {
+        "cpu": {
+          "speed": "0.00",
+          "cores": 4,
+          "physicalCores": 2,
+          "processors": 1
+        },
+        "extra": {
+          "pythonVersion": "3.10.22"
+        },
+        "commit": {
+          "id": "2ada81e856d85844424a9a7c61f4364bc9a6dae5",
+          "message": "🐛 FIX: Keep task-list content in its original paragraph (#491)\n\nThe task-list checkbox was removed from a list item before the item was\nparsed, so the text after it could start a block of its own: `- [x] # heading`\ngave a checkbox and a heading, and a quote, a nested list, a thematic break, a\ntable or a reference definition behaved the same way. The item is now parsed\nwith the marker in place, and the marker is removed from the item's first\nparagraph afterwards, as GitHub and the task-list plugins do. A marker in a\nsetext heading, a table header or a code block stays text. The whitespace\nafter the marker is trimmed as before.\n\nCo-authored-by: bardrop <100354790+bardrop@users.noreply.github.com>",
+          "timestamp": "2026-12-16T14:12:47+01:00",
+          "url": "https://github.com/executablebooks/markdown-it-py/commit/2ada81e856d85844424a9a7c61f4364bc9a6dae5",
+          "distinct": true,
+          "tree_id": "f2902423ad3b2dee3831b97e160c0c86ef7cdb54"
+        },
+        "date": 1797426822521,
+        "benches": [
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_py",
+            "value": 12.834023270852624,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0047831",
+            "group": "packages",
+            "extra": "mean: 77.918 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_pyrs",
+            "value": 241.41745600300695,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00043436",
+            "group": "packages",
+            "extra": "mean: 4.1422 msec\nrounds: 142"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistune",
+            "value": 19.03924085687844,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0034995",
+            "group": "packages",
+            "extra": "mean: 52.523 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown",
+            "value": 10.305343021553295,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0024548",
+            "group": "packages",
+            "extra": "mean: 97.037 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown_extra",
+            "value": 7.68410847666385,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0043563",
+            "group": "packages",
+            "extra": "mean: 130.14 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistletoe",
+            "value": 8.820588609362396,
+            "unit": "iter/sec",
+            "range": "stddev: 0.030883",
+            "group": "packages",
+            "extra": "mean: 113.37 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_panflute",
+            "value": 1.7077847679820126,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0069400",
+            "group": "packages",
+            "extra": "mean: 585.55 msec\nrounds: 20"
           }
         ]
       }
