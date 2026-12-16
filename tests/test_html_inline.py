@@ -75,6 +75,60 @@ def test_terminated_constructs_still_reach_the_regex(monkeypatch):
     assert html == "<p>" + src + "</p>\n"
 
 
+@pytest.mark.parametrize(
+    "src",
+    [
+        "<!-- note --->",  # the comment text ends with "-"
+        "<!--- note --->",
+        "<!----->",
+        "<!------>",
+        "<!-- note ---->",
+        "<!-- a -- b --->",
+    ],
+)
+def test_comment_text_may_end_with_hyphen(src):
+    """CommonMark 0.31 only forbids ``-->`` inside the text of an HTML comment."""
+    assert MarkdownIt("commonmark").renderInline(src) == src
+    assert MarkdownIt("commonmark").render(f"x {src} y") == f"<p>x {src} y</p>\n"
+
+
+@pytest.mark.timeout(5)
+@pytest.mark.parametrize("unit", ["<!--", "<!-- a -"])
+def test_comment_openers_before_one_closer_are_not_quadratic(unit):
+    """Many comment openers followed by a single ``-->`` must stay fast.
+
+    With the previous comment grammar a comment whose text ends in ``-`` could
+    not match, so once a ``-->`` occurred later in the input, every opener ran a
+    regex that scanned to the end of the input and then failed: quadratic time,
+    taking minutes for these inputs. Now the first opener matches up to the
+    first ``-->``, which here is the whole input.
+    """
+    src = "x " + unit * 20_000 + "-->"
+    assert MarkdownIt("commonmark").render(src) == "<p>" + src + "</p>\n"
+
+
+@pytest.mark.parametrize(
+    "src,expected",
+    [
+        # a comment ends at the first `-->`, even when its text ends with "-" ...
+        (
+            "x <!-- a --> *b* <!-- c --> y",
+            "<p>x <!-- a --> <em>b</em> <!-- c --> y</p>\n",
+        ),
+        ("x <!-- a ---> *b* --> y", "<p>x <!-- a ---> <em>b</em> --&gt; y</p>\n"),
+        # ... and `--!>` does not end it
+        ("x <!-- a --!> *b* --> y", "<p>x <!-- a --!> *b* --> y</p>\n"),
+    ],
+)
+def test_comment_ends_at_first_closer(src, expected):
+    """An HTML comment runs to the first ``-->`` and no further (CommonMark 0.31.2).
+
+    The previous grammar could not end a comment at a ``-->`` preceded by ``-``,
+    so it ran on to a later ``-->``; a greedy match would do the same.
+    """
+    assert MarkdownIt("commonmark").render(src) == expected
+
+
 #: Whitespace that Python's ``\s`` matches and the HTML tag grammar does not.
 #: The first four are also valid in an unquoted attribute value.
 NON_TAG_SPACES = ["\xa0", "\u3000", "\x85", "\u2028", "\x1c", "\x0b", "\x0c"]
