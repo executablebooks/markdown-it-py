@@ -155,6 +155,30 @@ mailto:test@example.com
 <p><a href="mailto:test@example.com">mailto:test@example.com</a></p>
 .
 
+emails with a punycode domain
+.
+test@xn--n3h.net
+
+mailto:test@xn--n3h.net
+.
+<p><a href="mailto:test@xn--n3h.net">test@☃.net</a></p>
+<p><a href="mailto:test@xn--n3h.net">mailto:test@☃.net</a></p>
+.
+
+emails with an uppercase scheme keep the punycode domain
+.
+MAILTO:foo@xn--e1afmkfd.com
+.
+<p><a href="MAILTO:foo@xn--e1afmkfd.com">MAILTO:foo@xn--e1afmkfd.com</a></p>
+.
+
+an email with a colon in its local part keeps the @ in the link text
+.
+0-a.commailto:@0example.org
+.
+<p><a href="mailto:0-a.commailto:@0example.org">0-a.commailto:@0example.org</a></p>
+.
+
 
 typorgapher should not break href
 .

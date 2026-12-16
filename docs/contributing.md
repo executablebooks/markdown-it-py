@@ -16,15 +16,16 @@ Details of the port can be found in the `markdown_it/port.yaml` and in `port.yam
 
 ## Code Style
 
-Code style is tested using [ruff](https://github.com/astral-sh/ruff), with the configuration set in `pyproject.toml`, and code formatted with [black](https://github.com/ambv/black).
+[Ruff](https://github.com/astral-sh/ruff) lints and formats the code, using the configuration in `pyproject.toml`.
 
-Installing with `markdown-it-py[code_style]` makes the [pre-commit](https://pre-commit.com/) package available, which will ensure this style is met before commits are submitted, by reformatting the code and testing for lint errors.
-It can be setup by:
+From the root of a local checkout, install [pre-commit](https://pre-commit.com/) from the `pre_commit` dependency group and enable the hooks. If you do not already have a virtual environment, create one with `uv venv` first:
 
 ```shell
->> cd markdown-it-py
->> pre-commit install
+uv pip install --group pre_commit
+uv run --no-project pre-commit install
 ```
+
+To run the hooks on all files without committing, use `uv run --no-project pre-commit run --all-files`.
 
 Editors like VS Code also have automatic code reformat utilities, which can adhere to this standard.
 
