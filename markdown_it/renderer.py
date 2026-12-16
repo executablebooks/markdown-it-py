@@ -240,9 +240,10 @@ class RendererHTML(RendererProtocol):
             disabled_attr = (
                 "" if options.get("tasklists_editable", False) else ' disabled=""'
             )
+            checkbox_end = " />" if options.xhtmlOut else ">"
             result += (
                 '<input class="task-list-item-checkbox"'
-                f'{disabled_attr} type="checkbox"{checked_attr}> '
+                f'{disabled_attr} type="checkbox"{checked_attr}{checkbox_end} '
             )
         return result
 
@@ -296,9 +297,10 @@ class RendererHTML(RendererProtocol):
                 langAttrs = arr[1]
 
         if options.highlight:
-            highlighted = options.highlight(
-                token.content, langName, langAttrs
-            ) or escapeHtml(token.content)
+            highlighted = options.highlight(token.content, langName, langAttrs)
+            if highlighted and options.get("highlight_verbatim", False):
+                return highlighted
+            highlighted = highlighted or escapeHtml(token.content)
         else:
             highlighted = escapeHtml(token.content)
 

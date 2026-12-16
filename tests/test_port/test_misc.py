@@ -173,3 +173,17 @@ def test_escape_re():
     escaped = MarkdownIt().utils.escapeRE("a.b*c$")
     assert escaped == r"a\.b\*c\$"
     assert re.fullmatch(escaped, "a.b*c$")
+
+
+@pytest.mark.parametrize(
+    ("src", "expected"),
+    [
+        ("a\\ b", "<p>a\\ b</p>\n"),
+        ("a\\ \nb", "<p>a\\\nb</p>\n"),
+    ],
+)
+def test_backslash_before_space(src, expected):
+    """A backslash before a space is literal and does not consume the space
+    (CommonMark 6.1), so a single trailing space is stripped before a soft break.
+    The two-space hard line break is in ``fixtures/commonmark_extras.md``."""
+    assert MarkdownIt("commonmark").render(src) == expected
