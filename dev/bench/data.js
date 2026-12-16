@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797428811313,
+  "lastUpdate": 1797429153211,
   "repoUrl": "https://github.com/executablebooks/markdown-it-py",
   "xAxis": "id",
   "oneChartGroups": [
@@ -34361,6 +34361,84 @@ window.BENCHMARK_DATA = {
             "range": "stddev: 0.0081443",
             "group": "packages",
             "extra": "mean: 700.19 msec\nrounds: 20"
+          }
+        ]
+      },
+      {
+        "cpu": {
+          "speed": "0.00",
+          "cores": 4,
+          "physicalCores": 2,
+          "processors": 1
+        },
+        "extra": {
+          "pythonVersion": "3.10.22"
+        },
+        "commit": {
+          "id": "3c409fad741517a879624ac768e5c3ef6374929d",
+          "message": "📚 DOCS: Document the built-in parsing rules (#507)\n\nAdd a \"Parsing rules\" section to the usage guide, with one table per rule\nchain (block, inline, inline2, core). Each block and inline row gives the\nrule's name, what it does, an example with its rendered HTML, and a link to\nthe CommonMark or GFM specification; the inline2 and core rows say what each\nrule does. The section explains how the chains run, which options some rules\ndepend on, that a rule is enabled or disabled as a whole by name (so\n`heading` covers every ATX level), and that `enable()` and `disable()` act\non every chain that contains the name.\n\nA new test checks that the tables list exactly the rules, in order, that\n`get_all_rules()` returns, so a new rule fails CI until it is documented.\n\nCloses #278",
+          "timestamp": "2026-12-16T14:51:38+01:00",
+          "url": "https://github.com/executablebooks/markdown-it-py/commit/3c409fad741517a879624ac768e5c3ef6374929d",
+          "distinct": true,
+          "tree_id": "be567d17c5c6baadd1e0af1ce1d1dce16bee0569"
+        },
+        "date": 1797429152059,
+        "benches": [
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_py",
+            "value": 14.938593109189616,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0044964",
+            "group": "packages",
+            "extra": "mean: 66.941 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_pyrs",
+            "value": 258.2797023986955,
+            "unit": "iter/sec",
+            "range": "stddev: 0.000023025",
+            "group": "packages",
+            "extra": "mean: 3.8718 msec\nrounds: 168"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistune",
+            "value": 21.609116460967147,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0025441",
+            "group": "packages",
+            "extra": "mean: 46.277 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown",
+            "value": 12.56578493131819,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00051201",
+            "group": "packages",
+            "extra": "mean: 79.581 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown_extra",
+            "value": 8.96026706126143,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0036704",
+            "group": "packages",
+            "extra": "mean: 111.60 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistletoe",
+            "value": 11.38869038243392,
+            "unit": "iter/sec",
+            "range": "stddev: 0.016459",
+            "group": "packages",
+            "extra": "mean: 87.806 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_panflute",
+            "value": 1.9793697237324313,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0044376",
+            "group": "packages",
+            "extra": "mean: 505.21 msec\nrounds: 20"
           }
         ]
       }
