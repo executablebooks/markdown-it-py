@@ -70,6 +70,8 @@ zero.make()
 In a custom preset's `components`, an empty `rules` list disables all rules in that component.
 The same applies to `rules2` for inline post-processing rules.
 Omitting either list leaves the corresponding rules unchanged.
+An empty `core` or `block` list leaves nothing to parse a document with, as in markdown-it JS:
+`render` then returns an empty string (`core`) or raises an error (`block`).
 
 ```{jupyter-execute}
 md = MarkdownIt("zero")
