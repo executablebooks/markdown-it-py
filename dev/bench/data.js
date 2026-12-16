@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797415588678,
+  "lastUpdate": 1797424088818,
   "repoUrl": "https://github.com/executablebooks/markdown-it-py",
   "xAxis": "id",
   "oneChartGroups": [
@@ -33503,6 +33503,84 @@ window.BENCHMARK_DATA = {
             "range": "stddev: 0.0067082",
             "group": "packages",
             "extra": "mean: 475.43 msec\nrounds: 20"
+          }
+        ]
+      },
+      {
+        "cpu": {
+          "speed": "3.12",
+          "cores": 4,
+          "physicalCores": 2,
+          "processors": 1
+        },
+        "extra": {
+          "pythonVersion": "3.10.22"
+        },
+        "commit": {
+          "id": "5cecc0985cefad741ee917e162af86a13561b444",
+          "message": "🧪 TEST: Test on Python 3.15 and add its classifier (#517)\n\nPython 3.15 was released in October 2026: CI now runs the test suite on it, and the package lists it among the supported versions.",
+          "timestamp": "2026-12-16T13:27:14+01:00",
+          "url": "https://github.com/executablebooks/markdown-it-py/commit/5cecc0985cefad741ee917e162af86a13561b444",
+          "distinct": true,
+          "tree_id": "94b8b69848944355e31d95ac9a8430248b00e362"
+        },
+        "date": 1797424087605,
+        "benches": [
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_py",
+            "value": 11.836179116432207,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0043284",
+            "group": "packages",
+            "extra": "mean: 84.487 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_pyrs",
+            "value": 204.05501716533738,
+            "unit": "iter/sec",
+            "range": "stddev: 0.000060081",
+            "group": "packages",
+            "extra": "mean: 4.9006 msec\nrounds: 132"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistune",
+            "value": 16.851899161218004,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0026369",
+            "group": "packages",
+            "extra": "mean: 59.340 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown",
+            "value": 9.704164136065227,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0011677",
+            "group": "packages",
+            "extra": "mean: 103.05 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown_extra",
+            "value": 7.0268396214042665,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0041362",
+            "group": "packages",
+            "extra": "mean: 142.31 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistletoe",
+            "value": 9.018825069777304,
+            "unit": "iter/sec",
+            "range": "stddev: 0.016847",
+            "group": "packages",
+            "extra": "mean: 110.88 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_panflute",
+            "value": 1.6438035847863126,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0070478",
+            "group": "packages",
+            "extra": "mean: 608.35 msec\nrounds: 20"
           }
         ]
       }
