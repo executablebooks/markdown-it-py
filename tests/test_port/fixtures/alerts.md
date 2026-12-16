@@ -187,3 +187,26 @@ Fence in alert
 </code></pre>
 </div>
 .
+
+Not an alert - marker in indented code block
+.
+>     [!NOTE]
+> hi
+.
+<blockquote>
+<pre><code>[!NOTE]
+</code></pre>
+<p>hi</p>
+</blockquote>
+.
+
+Alert marker indented by four spaces
+.
+>    [!NOTE]
+> hi
+.
+<div class="markdown-alert markdown-alert-note">
+<p class="markdown-alert-title">Note</p>
+<p>hi</p>
+</div>
+.
