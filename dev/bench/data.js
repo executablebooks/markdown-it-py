@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797424088818,
+  "lastUpdate": 1797425347423,
   "repoUrl": "https://github.com/executablebooks/markdown-it-py",
   "xAxis": "id",
   "oneChartGroups": [
@@ -33581,6 +33581,84 @@ window.BENCHMARK_DATA = {
             "range": "stddev: 0.0070478",
             "group": "packages",
             "extra": "mean: 608.35 msec\nrounds: 20"
+          }
+        ]
+      },
+      {
+        "cpu": {
+          "speed": "0.00",
+          "cores": 4,
+          "physicalCores": 2,
+          "processors": 1
+        },
+        "extra": {
+          "pythonVersion": "3.10.22"
+        },
+        "commit": {
+          "id": "d8bffe2fff25a1410dbb2554309b1734600cc8a0",
+          "message": "✨ NEW: Add `highlight_verbatim` option for complete highlighter HTML (#488)\n\nHighlighters such as Pygments return a complete HTML block, for example\n`<div class=\"highlight\">...`, which the HTML renderer wrapped in a second\n`<pre><code>` because it only passes through results that start with\n`<pre`. The new Python-only `highlight_verbatim` option returns a non-empty\nhighlighter result exactly as given: no wrapper, language class, token\nattributes or trailing newline is added. An empty result, or no callback,\nstill gives the escaped `<pre><code>` output. The option is off by\ndefault, so existing output does not change.\n\nThe usage guide gains a \"Syntax highlighting\" section with a Pygments\nexample. The design follows the earlier proposal in #419.\n\nCloses #256\n\nCo-authored-by: cjchanh <248582807+cjchanh@users.noreply.github.com>",
+          "timestamp": "2026-12-16T13:48:16+01:00",
+          "url": "https://github.com/executablebooks/markdown-it-py/commit/d8bffe2fff25a1410dbb2554309b1734600cc8a0",
+          "distinct": true,
+          "tree_id": "5a807c359e8ee552691bed03245573ac6afbf1f2"
+        },
+        "date": 1797425345968,
+        "benches": [
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_py",
+            "value": 13.302592160268707,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0037145",
+            "group": "packages",
+            "extra": "mean: 75.173 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_pyrs",
+            "value": 248.56547318574988,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00011829",
+            "group": "packages",
+            "extra": "mean: 4.0231 msec\nrounds: 149"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistune",
+            "value": 20.058388363856075,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0027300",
+            "group": "packages",
+            "extra": "mean: 49.854 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown",
+            "value": 10.724718682317238,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0019104",
+            "group": "packages",
+            "extra": "mean: 93.243 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown_extra",
+            "value": 8.005424360268423,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0030470",
+            "group": "packages",
+            "extra": "mean: 124.92 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistletoe",
+            "value": 9.566543817144822,
+            "unit": "iter/sec",
+            "range": "stddev: 0.018243",
+            "group": "packages",
+            "extra": "mean: 104.53 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_panflute",
+            "value": 1.7943436706911582,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0079292",
+            "group": "packages",
+            "extra": "mean: 557.31 msec\nrounds: 20"
           }
         ]
       }
