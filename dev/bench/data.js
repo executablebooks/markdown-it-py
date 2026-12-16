@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797381090633,
+  "lastUpdate": 1797381427050,
   "repoUrl": "https://github.com/executablebooks/markdown-it-py",
   "xAxis": "id",
   "oneChartGroups": [
@@ -33113,6 +33113,84 @@ window.BENCHMARK_DATA = {
             "range": "stddev: 0.014826",
             "group": "packages",
             "extra": "mean: 701.38 msec\nrounds: 20"
+          }
+        ]
+      },
+      {
+        "cpu": {
+          "speed": "0.00",
+          "cores": 4,
+          "physicalCores": 2,
+          "processors": 1
+        },
+        "extra": {
+          "pythonVersion": "3.10.22"
+        },
+        "commit": {
+          "id": "f252b007263fa6aa3a86f220a2d8d1f843450ca1",
+          "message": "👌 IMPROVE: Fix quadratic-time smartquotes on blocks with many quotes (#481)\n\nFixes a quadratic slowdown in the `smartquotes` rule (on when `typographer` is enabled, for example with MyST-Parser's `smartquotes` extension).\nA ~120 KB paragraph of mismatched quotes took about half a minute to render with markdown-it-py 4.3.0; it is now linear.\n\n- Replacements are collected and applied once per token, as in markdown-it 14.2.0.\n- The next quote is searched without slicing the remaining text, the opener stack is truncated in place, and a closer finds the innermost opener of its kind in constant time (as in markdown-it 14.3.2 / 15.0.2).\n- Like markdown-it 14.3.2 / 15.0.2, a block with more than 1000 unmatched opening quotes is left untouched by smartquotes (`MAX_OPENERS`), which caps memory on malicious input. This is an output change for such blocks.\n- Quote sets made of non-punctuation characters (custom `quotes` options) now see the original neighbouring characters, as markdown-it has since 14.2.0.\n\nThe output matches markdown-it 15.1.0 on text in the Basic Multilingual Plane.\nTests include markdown-it's pathological smartquotes inputs and a test that fails if a closer rescans the opener stack again.",
+          "timestamp": "2026-12-16T01:36:11+01:00",
+          "url": "https://github.com/executablebooks/markdown-it-py/commit/f252b007263fa6aa3a86f220a2d8d1f843450ca1",
+          "distinct": true,
+          "tree_id": "faa6249bad040c0eccf3bcf25d4f9a1fcf6e5b79"
+        },
+        "date": 1797381425905,
+        "benches": [
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_py",
+            "value": 13.225858508165109,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0038838",
+            "group": "packages",
+            "extra": "mean: 75.609 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_pyrs",
+            "value": 245.49112875350693,
+            "unit": "iter/sec",
+            "range": "stddev: 0.000079980",
+            "group": "packages",
+            "extra": "mean: 4.0735 msec\nrounds: 146"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistune",
+            "value": 19.74111893426137,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0030344",
+            "group": "packages",
+            "extra": "mean: 50.656 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown",
+            "value": 10.245429452064622,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0084443",
+            "group": "packages",
+            "extra": "mean: 97.604 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown_extra",
+            "value": 7.849894031179795,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0035838",
+            "group": "packages",
+            "extra": "mean: 127.39 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistletoe",
+            "value": 9.971246161738945,
+            "unit": "iter/sec",
+            "range": "stddev: 0.016923",
+            "group": "packages",
+            "extra": "mean: 100.29 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_panflute",
+            "value": 1.7710187450307142,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0048983",
+            "group": "packages",
+            "extra": "mean: 564.65 msec\nrounds: 20"
           }
         ]
       }
