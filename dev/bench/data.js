@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797382456208,
+  "lastUpdate": 1797382831209,
   "repoUrl": "https://github.com/executablebooks/markdown-it-py",
   "xAxis": "id",
   "oneChartGroups": [
@@ -33347,6 +33347,84 @@ window.BENCHMARK_DATA = {
             "range": "stddev: 0.018860",
             "group": "packages",
             "extra": "mean: 738.04 msec\nrounds: 20"
+          }
+        ]
+      },
+      {
+        "cpu": {
+          "speed": "0.00",
+          "cores": 4,
+          "physicalCores": 2,
+          "processors": 1
+        },
+        "extra": {
+          "pythonVersion": "3.10.22"
+        },
+        "commit": {
+          "id": "a805451ce8463d8c31e44bdc6bedeb3cae714577",
+          "message": "👌 IMPROVE: Fix quadratic time in the linkify rules on blocks with many links (#485)\n\nFixes #470\nFixes #492\n\nCo-authored-by: sogav21 <223452947+sogav21@users.noreply.github.com>\nCo-authored-by: shashank11yadav <65058495+shashank11yadav@users.noreply.github.com>",
+          "timestamp": "2026-12-16T01:59:38+01:00",
+          "url": "https://github.com/executablebooks/markdown-it-py/commit/a805451ce8463d8c31e44bdc6bedeb3cae714577",
+          "distinct": true,
+          "tree_id": "1925f96622f45700fab40e9d37df1356b20bf041"
+        },
+        "date": 1797382829919,
+        "benches": [
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_py",
+            "value": 15.246067357347414,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0037556",
+            "group": "packages",
+            "extra": "mean: 65.591 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_pyrs",
+            "value": 257.36270367247056,
+            "unit": "iter/sec",
+            "range": "stddev: 0.000033660",
+            "group": "packages",
+            "extra": "mean: 3.8856 msec\nrounds: 163"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistune",
+            "value": 21.769633761658845,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0025660",
+            "group": "packages",
+            "extra": "mean: 45.936 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown",
+            "value": 12.599680807624438,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00091985",
+            "group": "packages",
+            "extra": "mean: 79.367 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown_extra",
+            "value": 9.145695736864843,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0033636",
+            "group": "packages",
+            "extra": "mean: 109.34 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistletoe",
+            "value": 11.876403083084991,
+            "unit": "iter/sec",
+            "range": "stddev: 0.014000",
+            "group": "packages",
+            "extra": "mean: 84.201 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_panflute",
+            "value": 2.07934379775658,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0059146",
+            "group": "packages",
+            "extra": "mean: 480.92 msec\nrounds: 20"
           }
         ]
       }
