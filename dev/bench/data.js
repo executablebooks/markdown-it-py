@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797378948848,
+  "lastUpdate": 1797379329920,
   "repoUrl": "https://github.com/executablebooks/markdown-it-py",
   "xAxis": "id",
   "oneChartGroups": [
@@ -32645,6 +32645,84 @@ window.BENCHMARK_DATA = {
             "range": "stddev: 0.0054527",
             "group": "packages",
             "extra": "mean: 491.70 msec\nrounds: 20"
+          }
+        ]
+      },
+      {
+        "cpu": {
+          "speed": "0.00",
+          "cores": 4,
+          "physicalCores": 2,
+          "processors": 1
+        },
+        "extra": {
+          "pythonVersion": "3.10.22"
+        },
+        "commit": {
+          "id": "2fab0e75980bbda0edee5f694962aae48f756f94",
+          "message": "🐛 FIX: Use UTF-8 for redirected CLI input and output (#486)",
+          "timestamp": "2026-12-16T01:01:18+01:00",
+          "url": "https://github.com/executablebooks/markdown-it-py/commit/2fab0e75980bbda0edee5f694962aae48f756f94",
+          "distinct": true,
+          "tree_id": "d96f703e69f1d477bbc49d31bf11351593cb4da4"
+        },
+        "date": 1797379328800,
+        "benches": [
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_py",
+            "value": 15.305677647245439,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0039029",
+            "group": "packages",
+            "extra": "mean: 65.335 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_pyrs",
+            "value": 259.5313731564651,
+            "unit": "iter/sec",
+            "range": "stddev: 0.000067578",
+            "group": "packages",
+            "extra": "mean: 3.8531 msec\nrounds: 164"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistune",
+            "value": 21.80575486121425,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0026639",
+            "group": "packages",
+            "extra": "mean: 45.859 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown",
+            "value": 12.667658631322007,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00059732",
+            "group": "packages",
+            "extra": "mean: 78.941 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown_extra",
+            "value": 9.021171571956176,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0048529",
+            "group": "packages",
+            "extra": "mean: 110.85 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistletoe",
+            "value": 11.915934582925061,
+            "unit": "iter/sec",
+            "range": "stddev: 0.013756",
+            "group": "packages",
+            "extra": "mean: 83.921 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_panflute",
+            "value": 2.089503987075464,
+            "unit": "iter/sec",
+            "range": "stddev: 0.013781",
+            "group": "packages",
+            "extra": "mean: 478.58 msec\nrounds: 20"
           }
         ]
       }
