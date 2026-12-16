@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797379329920,
+  "lastUpdate": 1797379719130,
   "repoUrl": "https://github.com/executablebooks/markdown-it-py",
   "xAxis": "id",
   "oneChartGroups": [
@@ -32723,6 +32723,84 @@ window.BENCHMARK_DATA = {
             "range": "stddev: 0.013781",
             "group": "packages",
             "extra": "mean: 478.58 msec\nrounds: 20"
+          }
+        ]
+      },
+      {
+        "cpu": {
+          "speed": "0.00",
+          "cores": 4,
+          "physicalCores": 2,
+          "processors": 1
+        },
+        "extra": {
+          "pythonVersion": "3.10.22"
+        },
+        "commit": {
+          "id": "cab5fd5c57a6e6ec663b82805d9046ebc206e8b3",
+          "message": "🐛 FIX: Allow an HTML comment whose text ends with a hyphen (#478)\n\nThe inline HTML comment grammar is now CommonMark 0.31.2's: `<!-->`, `<!--->`,\nor `<!--`, any text not containing `-->`, then `-->`. A comment whose text ends\nwith \"-\" (`<!-- note --->`) is now raw HTML, and a comment ends at the first\n`-->`: `x <!-- a ---> *b* --> y` now ends it at `--->` and renders `*b*` as\nemphasis, where it previously ran on to the later `-->`. This matches\nmarkdown-it 15.1.0 and commonmark.js.\n\nTests pin where a comment ends and that a long run of comment openers before\none `-->` renders quickly.",
+          "timestamp": "2026-12-16T01:07:56+01:00",
+          "url": "https://github.com/executablebooks/markdown-it-py/commit/cab5fd5c57a6e6ec663b82805d9046ebc206e8b3",
+          "distinct": true,
+          "tree_id": "f93764db1393ca803806e11eb5d3d500a117535e"
+        },
+        "date": 1797379717779,
+        "benches": [
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_py",
+            "value": 18.379600984468514,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0039380",
+            "group": "packages",
+            "extra": "mean: 54.408 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_pyrs",
+            "value": 319.21187245562226,
+            "unit": "iter/sec",
+            "range": "stddev: 0.000042114",
+            "group": "packages",
+            "extra": "mean: 3.1327 msec\nrounds: 173"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistune",
+            "value": 27.202371152713148,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0029648",
+            "group": "packages",
+            "extra": "mean: 36.762 msec\nrounds: 24"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown",
+            "value": 16.01653717714128,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0026525",
+            "group": "packages",
+            "extra": "mean: 62.435 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown_extra",
+            "value": 11.39292282332174,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0047961",
+            "group": "packages",
+            "extra": "mean: 87.774 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistletoe",
+            "value": 13.401320115397846,
+            "unit": "iter/sec",
+            "range": "stddev: 0.016649",
+            "group": "packages",
+            "extra": "mean: 74.620 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_panflute",
+            "value": 2.2549585295582824,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0093957",
+            "group": "packages",
+            "extra": "mean: 443.47 msec\nrounds: 20"
           }
         ]
       }
