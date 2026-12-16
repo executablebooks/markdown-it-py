@@ -1,5 +1,124 @@
 # Change Log
 
+## 4.4.0 - 2026-12-16
+
+This release fixes several parsing paths where crafted input took exponential or quadratic time (security),
+fixes an `IndexError` on short quoted input,
+moves more parsing rules to markdown-it 15.1.0 and CommonMark 0.31.2,
+and adds `Token.require_map()` and the `highlight_verbatim` option.
+Some output changes: please read the upgrade notes at the end.
+This is the last minor release to support Python 3.10, which reached its end of life in October 2026;
+the next minor release will require Python 3.11 or later.
+Python 3.15 is now supported.
+
+### 🔒 Security
+
+* 👌 Fix exponential-time matching of HTML tags that hold non-ASCII whitespace (such as a no-break space) between attributes, inline or at the start of an HTML block, when `html` is enabled (as in the default `MarkdownIt()` and the `commonmark` preset): a 171-byte line took about 7 seconds, and two more attributes made it four times slower; it now takes linear time. Whitespace inside a tag is now ASCII space, tab and line endings only, as in markdown-it 15.1.0, in [#513](https://github.com/executablebooks/markdown-it-py/pull/513)
+* 👌 Fix quadratic-time scanning of inline HTML comments when `html` is enabled: a line of many `<!--` before a single `-->` (40 KB took about 3 seconds) is now scanned in linear time, with the comment grammar of CommonMark 0.31.2, in [#478](https://github.com/executablebooks/markdown-it-py/pull/478), thanks to [@Shriraj1901](https://github.com/Shriraj1901)
+* 👌 Fix quadratic time in the linkify rules, porting markdown-it 15.0.1: text with many scheme-like runs (`a://` repeated, 40 KB took about 7 seconds) and blocks with many `www.` or email links (220 KB took about 14 seconds) are no longer quadratic, in [#485](https://github.com/executablebooks/markdown-it-py/pull/485), thanks to [@affan-arch](https://github.com/affan-arch), with tests from [@sogav21](https://github.com/sogav21) ([#471](https://github.com/executablebooks/markdown-it-py/pull/471)) and [@shashank11yadav](https://github.com/shashank11yadav) ([#493](https://github.com/executablebooks/markdown-it-py/pull/493)). This also fixes a `RuntimeError` on a URL inside a link label, reported by [@ranjeeth12](https://github.com/ranjeeth12) in [#470](https://github.com/executablebooks/markdown-it-py/issues/470), and a URL not linkified after `ſ` or the Kelvin sign, reported by [@shashank11yadav](https://github.com/shashank11yadav) in [#492](https://github.com/executablebooks/markdown-it-py/issues/492). It lands with [#477](https://github.com/executablebooks/markdown-it-py/pull/477), thanks to [@cig13zs](https://github.com/cig13zs) with [@affan-arch](https://github.com/affan-arch), which restores a check lost in the port of the email branch of the core linkify rule
+* 👌 Fix quadratic-time smart quotes on blocks with many quotes, when `typographer` and the `smartquotes` rule are enabled (as with MyST-Parser's `smartquotes` extension): a 240 KB paragraph of mismatched quotes took about 11 seconds; it now takes linear time, and, as in markdown-it 14.3.2 / 15.0.2, a block in which more than 1000 opening quotes are open at once keeps its quotes as written, in [#481](https://github.com/executablebooks/markdown-it-py/pull/481), thanks to [@affan-arch](https://github.com/affan-arch)
+* 🐛 Fix an `IndexError` in `StateBlock.getLines` on a quoted empty last line with no newline after it (`> - <!--` followed by a line holding only `>`), which a ten-byte input could trigger; such input now renders as in markdown-it 15.1.0, in [#514](https://github.com/executablebooks/markdown-it-py/pull/514), and an unclosed fence in a container now keeps that blank last line in its token map, as markdown-it does, in [#516](https://github.com/executablebooks/markdown-it-py/pull/516)
+* ⬆️ The `linkify` extra now requires `linkify-it-py>=2.2.1,<3`: with linkify-it-py 2.1.0 and earlier, matching links in text such as repeated email addresses took about four times longer each time the input doubled, and the floor picks up linkify-it-py's fixes in 2.1.1 (August 2026) and 2.2.1 (December 2026). If you install linkify-it-py yourself, upgrade it too. In [#515](https://github.com/executablebooks/markdown-it-py/pull/515)
+
+### ✨ New
+
+* ✨ Add `Token.require_map()`, which returns the token's source map or raises `ValueError` when it has none, for type checkers that need a `list[int]`, in [#483](https://github.com/executablebooks/markdown-it-py/pull/483), thanks to [@wozhenbang2004](https://github.com/wozhenbang2004); requested by [@adamtheturtle](https://github.com/adamtheturtle) in [#430](https://github.com/executablebooks/markdown-it-py/issues/430)
+* ✨ Add the `highlight_verbatim` option: when set, non-empty output from the `highlight` callback (such as Pygments' `<div class="highlight">` block) is used exactly as returned, without the extra `<pre><code>` wrapper; it is off by default, so existing output does not change, in [#488](https://github.com/executablebooks/markdown-it-py/pull/488), thanks to [@Aschenbath](https://github.com/Aschenbath), building on an earlier design by [@cjchanh](https://github.com/cjchanh) ([#419](https://github.com/executablebooks/markdown-it-py/pull/419)); requested by [@andersk](https://github.com/andersk) in [#256](https://github.com/executablebooks/markdown-it-py/issues/256)
+* ⬆️ Add support for Python 3.15: the test suite runs on it in CI and the package lists it among the supported versions, in [#517](https://github.com/executablebooks/markdown-it-py/pull/517), thanks to [@Jackenmen](https://github.com/Jackenmen)
+
+### 👌 Improved
+
+* 👌 Skip the newline and NUL substitutions in the `normalize` rule when the input has none to replace, in [#465](https://github.com/executablebooks/markdown-it-py/pull/465), thanks to [@g4lb](https://github.com/g4lb)
+
+### 🐛 Fixed
+
+* 🐛 Keep non-ASCII whitespace (such as U+00A0 and U+3000) at the start and end of headings and paragraphs, where CommonMark strips only spaces and tabs, porting markdown-it 14.2.0, in [#469](https://github.com/executablebooks/markdown-it-py/pull/469), thanks to [@simpleqt](https://github.com/simpleqt)
+* 🐛 Fix the CLI failing with `UnicodeEncodeError` or misreading input when its output or input is redirected and the locale encoding is not UTF-8 (such as cp1252 on Windows): redirected standard output and standard input now use UTF-8, in [#486](https://github.com/executablebooks/markdown-it-py/pull/486), thanks to [@Zephyr4772](https://github.com/Zephyr4772)
+* 🐛 Fix an autolink destination ending in a line break (`<http://a.b` then `>` on the next line, through `renderInline`) being accepted as a link, in [#506](https://github.com/executablebooks/markdown-it-py/pull/506), thanks to [@affan-arch](https://github.com/affan-arch)
+* 🐛 Fix the `hr` token's `markup` holding one marker character too many (`***` gave `****`), in [#504](https://github.com/executablebooks/markdown-it-py/pull/504), thanks to [@vinilpolepalli](https://github.com/vinilpolepalli)
+* 🐛 Fix `utils.escapeRE` inserting `$&` instead of escaping regex characters, in [#499](https://github.com/executablebooks/markdown-it-py/pull/499), thanks to [@kevincommits](https://github.com/kevincommits)
+* 🐛 Fix `SyntaxTreeNode.to_tokens()` dropping children added to a token that had `children=None`, in [#505](https://github.com/executablebooks/markdown-it-py/pull/505), thanks to [@JOEL-JOSEPH-KB](https://github.com/JOEL-JOSEPH-KB), and dropping a custom token whose type is `root`, in [#510](https://github.com/executablebooks/markdown-it-py/pull/510), thanks to [@lkjsxc](https://github.com/lkjsxc)
+* 🐛 A backslash before a space is now a literal backslash that leaves the space in place, so a backslash followed by two trailing spaces is a hard line break, porting markdown-it 14.3.0, in [#482](https://github.com/executablebooks/markdown-it-py/pull/482), thanks to [@imsurya26](https://github.com/imsurya26), picking up [#417](https://github.com/executablebooks/markdown-it-py/pull/417) by [@eeshsaxena](https://github.com/eeshsaxena)
+* 🐛 Require whitespace between a reference definition's destination and a title that spans several lines, as CommonMark and markdown-it 15.0.3 do, in [#480](https://github.com/executablebooks/markdown-it-py/pull/480), thanks to [@AryanRG](https://github.com/AryanRG), who reported it in [#479](https://github.com/executablebooks/markdown-it-py/issues/479)
+* 🐛 Reject reference-definition labels longer than 999 characters, as CommonMark and markdown-it 15.0.3 do, in [#484](https://github.com/executablebooks/markdown-it-py/pull/484), thanks to [@manav4u](https://github.com/manav4u)
+* 🐛 Task lists (`gfm-like2`, or the `tasklists` option): the text after a checkbox now stays in the item's paragraph, as on GitHub, so `- [x] # heading` is a checked item reading `# heading` rather than a heading; the same holds for `>`, `-`, `1.`, `---`, code fences, HTML blocks and reference definitions, in [#491](https://github.com/executablebooks/markdown-it-py/pull/491), thanks to [@Aschenbath](https://github.com/Aschenbath), with [@bardrop](https://github.com/bardrop)
+* 🐛 Task-list checkboxes now follow the `xhtmlOut` option, in [#489](https://github.com/executablebooks/markdown-it-py/pull/489), thanks to [@FFspiky](https://github.com/FFspiky)
+* 🐛 The CLI now ignores a leading UTF-8 byte order mark in files and standard input, so the first heading is recognised, in [#509](https://github.com/executablebooks/markdown-it-py/pull/509), thanks to [@cangen185-sudo](https://github.com/cangen185-sudo)
+* 🐛 `MarkdownIt.reset_rules()` now restores the previously active rules when the `with` block raises, including on `KeyboardInterrupt`, so a parser reused after a caught error no longer keeps the temporary rule settings, in [#508](https://github.com/executablebooks/markdown-it-py/pull/508), thanks to [@JulioIglesia15](https://github.com/JulioIglesia15)
+* 🐛 An explicit empty `rules` list for the `core`, `block` or `inline` component of a custom preset, or an empty `rules2` list for `inline`, now disables that rule chain, as in markdown-it, where it used to be ignored, in [#467](https://github.com/executablebooks/markdown-it-py/pull/467), thanks to [@anticipate218](https://github.com/anticipate218)
+* 🐛 `MarkdownIt.add_render_rule()` now accepts callable objects and `functools.partial` objects on every supported Python version: a callable object raised `AttributeError` on every version, and a partial did on Python 3.10 to 3.12 and PyPy, while on 3.13 a partial was left unbound with a `FutureWarning` and failed when rendering; plain functions and methods behave as before, in [#511](https://github.com/executablebooks/markdown-it-py/pull/511), thanks to [@lkjsxc](https://github.com/lkjsxc)
+
+### 📚 Documentation
+
+* 📚 Document every built-in parsing rule in a new "Parsing rules" section of the usage guide; each block and inline rule has an example with its rendered HTML and a link to the CommonMark or GFM specification, in [#507](https://github.com/executablebooks/markdown-it-py/pull/507), thanks to [@dineshjingar2001](https://github.com/dineshjingar2001); requested by [@Hvass-Labs](https://github.com/Hvass-Labs) in [#278](https://github.com/executablebooks/markdown-it-py/issues/278)
+
+### 🔧 Maintenance
+
+* 🔧 More unit tests for the `MarkdownIt` error guards, `common.utils` and the punycode helpers in [#498](https://github.com/executablebooks/markdown-it-py/pull/498) and [#501](https://github.com/executablebooks/markdown-it-py/pull/501), thanks to [@sohams5002](https://github.com/sohams5002); the contributing guide's code-style setup in [#518](https://github.com/executablebooks/markdown-it-py/pull/518), thanks to [@Akay-74](https://github.com/Akay-74) ([#497](https://github.com/executablebooks/markdown-it-py/pull/497)); and dependency and pre-commit hook updates
+
+### Upgrade notes
+
+* **Non-ASCII whitespace is kept in headings and paragraphs** ([#469](https://github.com/executablebooks/markdown-it-py/pull/469)), as in markdown-it 14.2.0 and later.
+  `# Title` followed by U+3000 gave `<h1>Title</h1>` and now gives `<h1>Title　</h1>`;
+  a line holding only U+3000 gave `<p></p>` and now gives `<p>　</p>`.
+* **Whitespace inside an HTML tag must be a space, tab or line ending** ([#513](https://github.com/executablebooks/markdown-it-py/pull/513)), as in markdown-it 15.1.0.
+  In `x <a href="u">y</a>` with a no-break space (not a space) after `<a`, the opening tag was passed through as raw HTML; it is now escaped text.
+  The same tag alone on a line was an HTML block and is now a paragraph of escaped text.
+  A form feed or vertical tab inside a tag is no longer accepted either.
+* **HTML comments follow CommonMark 0.31.2** ([#478](https://github.com/executablebooks/markdown-it-py/pull/478)), as markdown-it 15.1.0 and commonmark.js do.
+  `x <!-- note ---> y` gave the comment as escaped text and is now raw HTML;
+  in `x <!-- a ---> *b* --> y` the comment now ends at the first `-->`, so `*b*` is emphasis and the later `-->` is text.
+* **Smart quotes stop at 1000 open quotes** ([#481](https://github.com/executablebooks/markdown-it-py/pull/481)), as in markdown-it 14.3.2 / 15.0.2.
+  When more than 1000 opening quotes are open at once in a block, none of that block's quotes are replaced:
+  1000 copies of `"x ` followed by `and "b"` gave `“b”` and now gives `"b"` (rendered `&quot;b&quot;`).
+  Blocks with fewer open quotes are unchanged.
+* **Linkify** ([#485](https://github.com/executablebooks/markdown-it-py/pull/485), [#477](https://github.com/executablebooks/markdown-it-py/pull/477)), as in markdown-it 15.1.0.
+  A custom schema longer than 10 characters (added with `md.linkify.add()`) is now linked by the core linkify rule only, so emphasis can split it:
+  with `verylongscheme:` added, `x verylongscheme://foo.com/_a_b_` gave one link and now gives a link to `verylongscheme://foo.com/` followed by `<em>a_b</em>`.
+  Schemas of 10 characters or fewer, and all built-in ones, are unchanged.
+  A URL right after `ſ` or the Kelvin sign is now linked (`ſhttp://a.com`).
+  The text of a linked bare email address shows a punycode host decoded (`foo@xn--e1afmkfd.com` is shown as `foo@пример.com`, as a `mailto:` link already was),
+  and `MAILTO:` written in capitals now keeps the encoded host, as markdown-it does.
+  The new `linkify-it-py` floor ([#515](https://github.com/executablebooks/markdown-it-py/pull/515)) brings its own changes: `a;b@example.com` is now linked, where it was left as text (2.1.1), and a link with a scheme (such as `http://`) and more than 10,000 characters after it is cut at that length (2.2.1).
+* **A backslash before a space is a literal backslash** ([#482](https://github.com/executablebooks/markdown-it-py/pull/482)), as in markdown-it 14.3.0.
+  A line ending in a backslash and two spaces now ends in a hard break (`a\<br />`), where it gave a soft break,
+  and a line ending in a backslash and one space loses that space.
+  With linkify on, an email address, a `mailto:` link or a link without a scheme (`www.example.com`, `example.com`) right after a backslash and a space is now linked;
+  a URL with a scheme already was.
+* **Reference definitions** ([#480](https://github.com/executablebooks/markdown-it-py/pull/480), [#484](https://github.com/executablebooks/markdown-it-py/pull/484)), as in markdown-it 15.0.3 and CommonMark.
+  A title that starts right after the destination, with no whitespace, and runs onto a later line is no longer accepted:
+  `[guide]: <guide.md>"First line` followed by `second line"` no longer defines `[guide]`, and the lines stay a paragraph.
+  A label longer than 999 characters (code points, counted before normalisation) no longer defines a reference:
+  the definition renders as paragraph text and its label no longer resolves.
+* **Task-list content stays in its paragraph** ([#491](https://github.com/executablebooks/markdown-it-py/pull/491)).
+  Block syntax after a checkbox is now text: a reference definition written after a checkbox no longer defines a reference, so links to it no longer resolve.
+  A checkbox line underlined as a setext heading, or followed by a table delimiter row, is now a heading or table with no checkbox (`[x]` stays as text),
+  and a line after an empty `- [x] ` now continues that item; both match markdown-it with the markdown-it-task-lists plugin.
+  An empty task item in a loose list now renders an empty `<p></p>` after its checkbox.
+  In MyST-Parser, these items keep their checkbox and no longer warn "Tasklist item has no leading paragraph for checkbox",
+  and MyST block syntax right after a checkbox (directives, `$$` math, targets, `{#id}` attributes, comments) is now text, so an `{#id}` there no longer sets an id.
+* **Task-list checkboxes follow `xhtmlOut`** ([#489](https://github.com/executablebooks/markdown-it-py/pull/489)).
+  With `gfm-like2` (and with `commonmark` or `gfm-like` when task lists are on, for example through mdit-py-plugins' `gfm_plugin`)
+  a checkbox now ends in ` />`, like the `<br />` and `<hr />` in the same output; set `xhtmlOut` to `False` for `<input …>`.
+* **An empty rule list in a custom preset disables that chain** ([#467](https://github.com/executablebooks/markdown-it-py/pull/467)), as in markdown-it.
+  For configs that pass `[]`: an empty `inline` list leaves inline markup as literal text, an empty `core` list renders nothing,
+  and an empty `block` list raises an error for any non-blank input.
+  Lists under other keys (`rules2` for `core` or `block`, the `renderer`, unknown component names) are now ignored, as in markdown-it 15.1.0;
+  before, a non-empty one raised an error (`KeyError` for a misspelt component name such as `"inlin"`).
+* **CLI** ([#486](https://github.com/executablebooks/markdown-it-py/pull/486)).
+  When standard output or standard input is redirected, the CLI now uses UTF-8 unless `PYTHONIOENCODING` is set,
+  and drops bytes of standard input that are not valid UTF-8 (`a\xffb` is read as `ab`) instead of failing with `UnicodeDecodeError`.
+  A terminal keeps its own encoding.
+  The CLI also ignores a leading UTF-8 byte order mark in files and standard input ([#509](https://github.com/executablebooks/markdown-it-py/pull/509)); a U+FEFF elsewhere is kept, and the library parser still keeps a leading one, as markdown-it does.
+* **Internals plugins may touch.**
+  `markdown_it.rules_inline.linkify.SCHEME_RE` and `markdown_it.rules_core.normalize.NULL_RE` are gone,
+  and `normalize.NEWLINES_RE` now matches only `\r\n` and `\r`.
+  The heading, lheading and paragraph rules trim with the new `markdown_it.common.utils.asciiTrim` instead of `mdTrim` (which is unchanged).
+  `HTML_TAG_RE` and `HTML_OPEN_CLOSE_TAG_RE` (`markdown_it.common.html_re`) now accept only space, tab and line endings inside a tag, `HTML_TAG_RE` uses the CommonMark 0.31.2 comment grammar, and `AUTOLINK_RE` and `EMAIL_RE` end in `\Z`.
+  The `hr` token's `markup` is now the marker repeated once per character.
+
+**Full Changelog**: <https://github.com/executablebooks/markdown-it-py/compare/v4.3.0...v4.4.0>
+
 ## 4.3.0 - 2026-11-10
 
 This release fixes two quadratic-time parsing paths that let crafted input stall rendering for minutes (security),
