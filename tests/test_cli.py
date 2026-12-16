@@ -156,6 +156,40 @@ def test_redirected_stdout_keeps_pythonioencoding(tmp_path, monkeypatch):
     assert _written(stdout).decode("utf-16") == "<h1>a</h1>\n"
 
 
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        pytest.param(
+            "\ufeff# title\n\nkeep\ufeffthis",
+            "<h1>title</h1>\n<p>keep\ufeffthis</p>\n",
+            id="one-bom",
+        ),
+        # only a single leading mark is dropped
+        pytest.param("\ufeff\ufeff# t", "<p>\ufeff# t</p>\n", id="two-boms"),
+    ],
+)
+@pytest.mark.parametrize("route", ["file", "stdin"])
+def test_leading_utf8_bom(route, source, expected, tmp_path, capsys):
+    if route == "file":
+        path = tmp_path / "note.md"
+        path.write_bytes(source.encode("utf-8"))
+        assert parse.main([str(path)]) == 0
+    else:
+        with patch("sys.stdin", io.StringIO(source)):
+            assert parse.main(["--stdin"]) == 0
+    assert capsys.readouterr().out == expected
+
+
+def test_redirected_stdin_strips_a_leading_bom(monkeypatch):
+    """The mark is stripped even when stdin was opened in another encoding."""
+    monkeypatch.delenv("PYTHONIOENCODING", raising=False)
+    monkeypatch.setattr(sys, "stdin", _redirected("cp1252", b"\xef\xbb\xbf# title"))
+    stdout = _redirected("cp1252")
+    monkeypatch.setattr(sys, "stdout", stdout)
+    assert parse.main(["--stdin"]) == 0
+    assert _written(stdout) == b"<h1>title</h1>\n"
+
+
 def test_multiple_files():
     with tempfile.TemporaryDirectory() as tempdir:
         path1 = pathlib.Path(tempdir).joinpath("test1.md")
