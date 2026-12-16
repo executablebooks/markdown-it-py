@@ -857,3 +857,26 @@ def test_normalize(src, expected):
     state = StateCore(src, MarkdownIt(), {})
     normalize(state)
     assert state.src == expected
+
+
+def test_preset_rule_list_without_a_ruler_is_ignored() -> None:
+    """Only core, block and inline have ``rules``, and only inline has ``rules2``.
+
+    As in markdown-it 15.1.0, a list for any other key is ignored,
+    so an empty list there does not raise.
+    """
+    expected = MarkdownIt("commonmark").get_active_rules()
+    for component, key in (
+        ("core", "rules2"),
+        ("block", "rules2"),
+        ("renderer", "rules"),
+        ("renderer", "rules2"),
+        ("other", "rules"),
+    ):
+        config = presets.commonmark.make()
+        config["components"].setdefault(component, {})[key] = []
+
+        md = MarkdownIt(config)
+
+        assert md.get_active_rules() == expected
+        assert md.render("*a*") == "<p><em>a</em></p>\n"
