@@ -22,7 +22,7 @@ attribute = (
 open_tag = "<[A-Za-z][A-Za-z0-9\\-]*" + attribute + "*" + ws + "*\\/?>"
 
 close_tag = "<\\/[A-Za-z][A-Za-z0-9\\-]*" + ws + "*>"
-comment = "<!---?>|<!--(?:[^-]|-[^-]|--[^>])*-->"
+comment = "<!---?>|<!--[\\s\\S]*?-->"
 processing = "<[?][\\s\\S]*?[?]>"
 declaration = "<![A-Za-z][^>]*>"
 cdata = "<!\\[CDATA\\[[\\s\\S]*?\\]\\]>"
