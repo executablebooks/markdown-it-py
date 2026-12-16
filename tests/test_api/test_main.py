@@ -1,5 +1,7 @@
 from collections.abc import Iterator
+import copy
 from importlib.util import find_spec
+import time
 from typing import TYPE_CHECKING
 
 import pytest
@@ -496,6 +498,119 @@ def test_inline_rules_do_not_slice_remaining_source(preset, options, src):
     counting = _SliceCountingStr(src)
     md.inline.parse(counting, md, {}, [])
     assert max(counting.slice_lengths, default=0) <= 1
+
+
+def test_smartquotes_does_not_copy_text_per_quote():
+    """`smartquotes` must not copy the text token for every quote.
+
+    It used to search ``text[pos:]`` for the next quote and rebuild the
+    content after each replacement, both O(len) per quote and so O(n^2) over
+    a block.  Replacements are now applied once per token, slicing each
+    character at most once.
+    """
+    from markdown_it.rules_core.smartquotes import process_inlines
+    from markdown_it.rules_core.state_core import StateCore
+
+    md = MarkdownIt("commonmark", {"typographer": True})
+    src = 'a\'b "c" ' * 1_000
+    counting = _SliceCountingStr(src)
+    token = Token("text", "", 0, content=counting)
+    process_inlines([token], StateCore("", md, {}))
+    assert sum(counting.slice_lengths) <= len(src)
+    assert token.content == "a\u2019b \u201cc\u201d " * 1_000
+
+
+def test_smartquotes_unmatched_closers_render_correctly():
+    """A closer with no opener of its kind leaves the other kind's openers
+    open, however many there are.
+
+    Each such closer used to rescan the whole opener stack, which made a block
+    like this quadratic.  ``n`` stays below ``MAX_OPENERS``; this test pins the
+    output, and ``test_smartquotes_closer_lookup_does_not_rescan_openers`` the
+    cost of the lookup.
+    """
+    md = MarkdownIt("commonmark", {"typographer": True}).enable("smartquotes")
+    n = 999  # below MAX_OPENERS
+    src = '"a ' * n + "b' " * n + 'c"'
+    expected = "&quot;a " * (n - 1) + "\u201ca " + "b\u2019 " * n + "c\u201d"
+    assert md.renderInline(src) == expected
+
+
+@pytest.mark.parametrize(
+    "src, tail, curled",
+    [
+        ('"a ' * 999 + 'it\'s "b" c', "it\u2019s \u201cb\u201d c", True),
+        ('"a ' * 1000 + "it's", "&quot;a it\u2019s", True),
+        ('"a ' * 1000 + 'it\'s "b" c', "it's &quot;b&quot; c", False),
+    ],
+    ids=["999-openers", "1000-openers", "1001-openers"],
+)
+def test_smartquotes_opener_limit(src, tail, curled):
+    """As in markdown-it 14.3.2 / 15.0.2, a block with more than 1000 unmatched
+    opening quotes (``MAX_OPENERS``) is left untouched by smartquotes, which
+    caps the opener stack on malicious input.  1000 openers are still curled;
+    the 1001st (``"b``) leaves the whole block straight."""
+    md = MarkdownIt("commonmark", {"typographer": True}).enable("smartquotes")
+    out = md.renderInline(src)
+    assert out.endswith(tail)
+    assert ("\u2019" in out) is curled
+
+
+def test_smartquotes_closer_lookup_does_not_rescan_openers():
+    """A closer must find the innermost opener of its kind without rescanning
+    the opener stack (markdown-it 14.3.2 / 15.0.2).
+
+    The same 2,000 closers of the other kind look for an opener of their kind
+    past 999 openers and past 1: with a constant-time lookup both take about
+    as long, while a rescan per closer does about 999 times the work.  It
+    asserts a ratio of CPU times, not a time, so it holds on slow runners and
+    under coverage.  ``one`` is measured first: JIT warm-up then only
+    loosens the bound.
+    """
+    from markdown_it.rules_core.smartquotes import process_inlines
+    from markdown_it.rules_core.state_core import StateCore
+
+    md = MarkdownIt("commonmark", {"typographer": True})
+    closers = "b' " * 2_000
+
+    def cpu_time(n_openers: int) -> float:
+        src = '"a ' * n_openers + "xa " * (999 - n_openers) + closers
+        children = md.parseInline(src)[0].children
+        assert children is not None
+        best = float("inf")
+        for _ in range(3):
+            tokens = copy.deepcopy(children)
+            start = time.process_time()
+            process_inlines(tokens, StateCore("", md, {}))
+            best = min(best, time.process_time() - start)
+            assert "".join(t.content for t in tokens).endswith("b\u2019 " * 2_000)
+        return best
+
+    one = cpu_time(1)
+    many = cpu_time(999)
+    assert many < 10 * one + 0.01, (many, one)
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        '"' * 16_000,
+        '"a ' * 100_000 + "b' " * 100_000,
+        "'a " * 100_000 + 'b" ' * 100_000,
+    ],
+    ids=["quotes", "double-openers-single-closers", "single-openers-double-closers"],
+)
+def test_smartquotes_pathological(src):
+    """markdown-it's pathological smartquotes inputs
+    (``test/markdown-it/pathological.test.mjs``) finish within the suite's
+    10 s timeout.
+
+    The run of quotes is a tenth of upstream's 160,000, so that it stays fast
+    under coverage on PyPy; at that size it is not slow on the old code either
+    (``test_smartquotes_does_not_copy_text_per_quote`` covers that path).  The
+    two mismatched-quote inputs keep upstream's size.
+    """
+    MarkdownIt("js-default", {"typographer": True}).render(src)
 
 
 def test_pending_appends_do_not_materialise():
