@@ -93,3 +93,14 @@ def test_oversized_label_does_not_create_duplicate_reference(inline_definitions)
     assert md.render(source).endswith(
         '<p><a href="/first">ok</a> <a href="/last">short</a></p>\n'
     )
+
+
+def test_reference_label_limit_upstream():
+    """Upstream markdown-it's misc test of the same limit (markdown-it 15.0.3).
+
+    ``js-default`` matches upstream's ``markdownit()``.
+    """
+    md = MarkdownIt("js-default")
+    env: EnvType = {}
+    md.parse(f"[{'a' * 999}]: /url\n\n[{'b' * 1000}]: /url", env)
+    assert list(env["references"]) == ["A" * 999]

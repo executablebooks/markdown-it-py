@@ -5,6 +5,9 @@ from .state_block import StateBlock
 
 LOGGER = logging.getLogger(__name__)
 
+# CommonMark limits reference labels to 999 Unicode code points.
+MAX_LABEL_LENGTH = 999
+
 
 def reference(state: StateBlock, startLine: int, _endLine: int, silent: bool) -> bool:
     LOGGER.debug(
@@ -28,8 +31,9 @@ def reference(state: StateBlock, startLine: int, _endLine: int, silent: bool) ->
 
     labelEnd = None
     pos = 1
-    # A 999-code-point label can close at offset 1000 after the opening '['.
-    while pos < maximum and pos <= 1000:
+    # ``string`` starts with the opening '[', so a label of MAX_LABEL_LENGTH
+    # code points closes at offset MAX_LABEL_LENGTH + 1.
+    while pos < maximum and pos <= MAX_LABEL_LENGTH + 1:
         ch = charCodeAt(string, pos)
         if ch == 0x5B:  # /* [ */
             return False
