@@ -1,10 +1,11 @@
-"""Tests for the `html_inline` rule."""
+"""Tests for the `html_inline` rule, and the tag regexps it shares with `html_block`."""
 
 import importlib
 
 import pytest
 
 from markdown_it import MarkdownIt
+from markdown_it.common.utils import escapeHtml
 
 
 @pytest.mark.parametrize(
@@ -72,3 +73,60 @@ def test_terminated_constructs_still_reach_the_regex(monkeypatch):
     html = MarkdownIt("commonmark").render(src)
     assert calls, "expected the regex to run for terminated constructs"
     assert html == "<p>" + src + "</p>\n"
+
+
+#: Whitespace that Python's ``\s`` matches and the HTML tag grammar does not.
+#: The first four are also valid in an unquoted attribute value.
+NON_TAG_SPACES = ["\xa0", "\u3000", "\x85", "\u2028", "\x1c", "\x0b", "\x0c"]
+
+
+@pytest.mark.timeout(5)
+@pytest.mark.parametrize("space", ["\xa0", "\u3000", "\x85", "\u2028"])
+@pytest.mark.parametrize("prefix,suffix", [("", "="), ("x ", "= >")])
+def test_tag_attributes_separated_by_unicode_spaces(prefix, suffix, space):
+    """Port of markdown-it 15.1.0's pathological test (``d685772``).
+
+    A non-ASCII space between attributes matched both the ``\\s`` that
+    separates attributes and the unquoted attribute value, so a tag that
+    fails to close backtracked exponentially: about 170 bytes took over ten
+    seconds, and each attribute added roughly doubled it.  The tag regexps now
+    use ASCII whitespace, as the spec and upstream do.  The empty prefix
+    reaches the regexp through `html_block`, ``"x "`` through `html_inline`.
+    """
+    src = prefix + "<b" + f" a=x{space}y" * 50 + suffix
+    assert MarkdownIt().render(src) == f"<p>{escapeHtml(src)}</p>\n"
+
+
+@pytest.mark.parametrize("space", NON_TAG_SPACES)
+@pytest.mark.parametrize(
+    "tag",
+    [
+        '<b{}c="d">',
+        "</b{}>",
+        "<b c{}>",
+        "<b c{}/>",
+        '<b c{}="d">',
+        '<b c={}"d">',
+        '<b c="d"{}e="f">',
+    ],
+)
+def test_tag_whitespace_is_ascii_only(tag, space):
+    """Only space, tab and line endings separate the parts of a tag
+    (as in markdown-it 15.1.0), so the text is not raw html."""
+    tag = tag.format(space)
+    md = MarkdownIt("commonmark")
+    assert md.render(f"a {tag} e") == f"<p>a {escapeHtml(tag)} e</p>\n"
+    # nor does it start an html block (type 7)
+    assert md.render(f"{tag}\n\n*x*") == (
+        f"<p>{escapeHtml(tag)}</p>\n<p><em>x</em></p>\n"
+    )
+
+
+@pytest.mark.parametrize("space", [" ", "\t", "\n"])
+def test_tag_ascii_whitespace_still_separates(space):
+    """Control: ASCII whitespace still makes a tag."""
+    tag = f'<b{space}c="d"{space}e{space}/>'
+    md = MarkdownIt("commonmark")
+    assert md.render(f"a {tag} e") == f"<p>a {tag} e</p>\n"
+    if space != "\n":  # a type 7 html block start must fit on one line
+        assert md.render(f"{tag}\n\n*x*") == f"{tag}\n<p><em>x</em></p>\n"
