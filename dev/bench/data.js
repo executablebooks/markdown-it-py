@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797381778054,
+  "lastUpdate": 1797382456208,
   "repoUrl": "https://github.com/executablebooks/markdown-it-py",
   "xAxis": "id",
   "oneChartGroups": [
@@ -33269,6 +33269,84 @@ window.BENCHMARK_DATA = {
             "range": "stddev: 0.013214",
             "group": "packages",
             "extra": "mean: 711.86 msec\nrounds: 20"
+          }
+        ]
+      },
+      {
+        "cpu": {
+          "speed": "0.00",
+          "cores": 4,
+          "physicalCores": 2,
+          "processors": 1
+        },
+        "extra": {
+          "pythonVersion": "3.10.22"
+        },
+        "commit": {
+          "id": "9d0731f247f4c885f6fa103a78378cc2493ea42d",
+          "message": "🐛 FIX: Decode punycode domains in linkified email text (#477)\n\nCo-authored-by: affan-arch <329536611+affan-arch@users.noreply.github.com>",
+          "timestamp": "2026-12-16T01:53:18+01:00",
+          "url": "https://github.com/executablebooks/markdown-it-py/commit/9d0731f247f4c885f6fa103a78378cc2493ea42d",
+          "distinct": true,
+          "tree_id": "e576d20bcc81731e8e02c87fb23b6c39320fe92a"
+        },
+        "date": 1797382455325,
+        "benches": [
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_py",
+            "value": 9.027549301789383,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0067052",
+            "group": "packages",
+            "extra": "mean: 110.77 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_pyrs",
+            "value": 201.70009040573223,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00021986",
+            "group": "packages",
+            "extra": "mean: 4.9579 msec\nrounds: 118"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistune",
+            "value": 12.947255856860657,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0054524",
+            "group": "packages",
+            "extra": "mean: 77.236 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown",
+            "value": 7.360428353023428,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0095307",
+            "group": "packages",
+            "extra": "mean: 135.86 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown_extra",
+            "value": 5.514123959822543,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0038190",
+            "group": "packages",
+            "extra": "mean: 181.35 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistletoe",
+            "value": 7.1365544183594105,
+            "unit": "iter/sec",
+            "range": "stddev: 0.020004",
+            "group": "packages",
+            "extra": "mean: 140.12 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_panflute",
+            "value": 1.3549378859425667,
+            "unit": "iter/sec",
+            "range": "stddev: 0.018860",
+            "group": "packages",
+            "extra": "mean: 738.04 msec\nrounds: 20"
           }
         ]
       }
