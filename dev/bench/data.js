@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797426116541,
+  "lastUpdate": 1797426498937,
   "repoUrl": "https://github.com/executablebooks/markdown-it-py",
   "xAxis": "id",
   "oneChartGroups": [
@@ -33815,6 +33815,84 @@ window.BENCHMARK_DATA = {
             "range": "stddev: 0.0069578",
             "group": "packages",
             "extra": "mean: 560.70 msec\nrounds: 20"
+          }
+        ]
+      },
+      {
+        "cpu": {
+          "speed": "0.00",
+          "cores": 4,
+          "physicalCores": 2,
+          "processors": 1
+        },
+        "extra": {
+          "pythonVersion": "3.10.22"
+        },
+        "commit": {
+          "id": "0301aaf4fe489c624eadc937c82a3f41040a319b",
+          "message": "🐛 FIX: Enforce the reference-definition label limit (#484)\n\nCommonMark limits a link label to 999 characters, but reference definitions\naccepted longer labels, so an oversized definition was consumed and could\nmake a short reference resolve. The label scan now stops after\nMAX_LABEL_LENGTH (999) code points, counted before case and whitespace\nnormalisation, as in markdown-it 15.0.3. Adds tests at the boundary, in\ncontainers and for duplicate references, and upstream's test.",
+          "timestamp": "2026-12-16T14:07:24+01:00",
+          "url": "https://github.com/executablebooks/markdown-it-py/commit/0301aaf4fe489c624eadc937c82a3f41040a319b",
+          "distinct": true,
+          "tree_id": "a8a640823e9bd616c23394261b729708dec1e8fe"
+        },
+        "date": 1797426497375,
+        "benches": [
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_py",
+            "value": 13.302458716856938,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0034624",
+            "group": "packages",
+            "extra": "mean: 75.174 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_pyrs",
+            "value": 247.37605171529336,
+            "unit": "iter/sec",
+            "range": "stddev: 0.000043304",
+            "group": "packages",
+            "extra": "mean: 4.0424 msec\nrounds: 148"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistune",
+            "value": 19.66786616753768,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0026238",
+            "group": "packages",
+            "extra": "mean: 50.844 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown",
+            "value": 10.702208867844204,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00088138",
+            "group": "packages",
+            "extra": "mean: 93.439 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown_extra",
+            "value": 7.687927008007258,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0056728",
+            "group": "packages",
+            "extra": "mean: 130.07 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistletoe",
+            "value": 9.804658657873082,
+            "unit": "iter/sec",
+            "range": "stddev: 0.016288",
+            "group": "packages",
+            "extra": "mean: 101.99 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_panflute",
+            "value": 1.7874205783047712,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0048451",
+            "group": "packages",
+            "extra": "mean: 559.47 msec\nrounds: 20"
           }
         ]
       }
