@@ -1,13 +1,14 @@
 """Process links like https://example.org/"""
 
+import re
+
 from .state_inline import StateInline
 
 # RFC3986: scheme = ALPHA *( ALPHA / DIGIT / "+" / "-" / "." )
 #
-# The backscan for the scheme is bounded, so that a long run of scheme
-# characters before each `://` cannot make it quadratic.  No built-in schema is
-# this long; as in markdown-it 15.0.1+, a custom schema longer than this (added
-# with `linkify.add()`) is left to the core linkify rule.
+# The backscan for the scheme is bounded as in markdown-it 15.0.1+.  No built-in
+# schema is this long; a custom schema longer than this (added with
+# `linkify.add()`) is left to the core linkify rule.
 MAX_SCHEME_LENGTH = 10
 
 
@@ -57,6 +58,19 @@ def linkify(state: StateInline, silent: bool) -> bool:
         return False
 
     protoLength = pos - protoStart
+
+    # Hand linkify the rest of the source only when the scheme is one it knows,
+    # checked on the scheme and `://` alone; for any schema whose name ends at
+    # or before `://`, this gives the same result as `match_at_start`.  A failed
+    # `match_at_start` is not free: on Python 3.10, `re.search` with a `^`
+    # pattern still tries every position, so it costs the length of the rest of
+    # the source.
+    if not re.match(
+        state.md.linkify.re["schema_at_start"],
+        state.src[protoStart : pos + 3],
+        flags=re.IGNORECASE,
+    ):
+        return False
 
     if not (link := state.md.linkify.match_at_start(state.src[protoStart:])):
         return False
