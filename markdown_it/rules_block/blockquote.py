@@ -147,7 +147,16 @@ def blockquote(state: StateBlock, startLine: int, endLine: int, silent: bool) ->
             # Case 1: line is not inside the blockquote, and this line is empty.
             break
 
-        evaluatesTrue = state.src[pos] == ">" and not isOutdented
+        # A block quote marker may be indented by at most three spaces
+        # (CommonMark 5.1), so a line indented by four or more spaces is
+        # indented code -- or, if it cannot interrupt a paragraph, a lazy
+        # continuation -- rather than a marker line; its ">" stays literal.
+        # This mirrors the `is_code_block` check done for the first line.
+        evaluatesTrue = (
+            state.src[pos] == ">"
+            and not isOutdented
+            and not state.is_code_block(nextLine)
+        )
         pos += 1
         if evaluatesTrue:
             # This line is inside the blockquote.
