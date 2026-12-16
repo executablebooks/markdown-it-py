@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797427214714,
+  "lastUpdate": 1797427578269,
   "repoUrl": "https://github.com/executablebooks/markdown-it-py",
   "xAxis": "id",
   "oneChartGroups": [
@@ -34049,6 +34049,84 @@ window.BENCHMARK_DATA = {
             "range": "stddev: 0.0093780",
             "group": "packages",
             "extra": "mean: 727.40 msec\nrounds: 20"
+          }
+        ]
+      },
+      {
+        "cpu": {
+          "speed": "0.00",
+          "cores": 4,
+          "physicalCores": 2,
+          "processors": 1
+        },
+        "extra": {
+          "pythonVersion": "3.10.22"
+        },
+        "commit": {
+          "id": "75ff679b88320cf172c65ce172888abe3d6e9ff3",
+          "message": "🐛 FIX: Recognize the first Markdown block after a UTF-8 BOM in the CLI (#509)\n\nA file saved as UTF-8 with a byte order mark rendered its first heading as a\nparagraph starting with an invisible U+FEFF, from a file and from `--stdin`.\nThe CLI now drops one leading mark when it reads each file or standard input.\nA U+FEFF elsewhere in the document is kept, and the library parser is\nunchanged.",
+          "timestamp": "2026-12-16T14:25:34+01:00",
+          "url": "https://github.com/executablebooks/markdown-it-py/commit/75ff679b88320cf172c65ce172888abe3d6e9ff3",
+          "distinct": true,
+          "tree_id": "f7763c1a5779b32340b75d49ceeb8f34242ef08e"
+        },
+        "date": 1797427577106,
+        "benches": [
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_py",
+            "value": 19.44676319545999,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0025009",
+            "group": "packages",
+            "extra": "mean: 51.422 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_pyrs",
+            "value": 307.95605299755556,
+            "unit": "iter/sec",
+            "range": "stddev: 0.000094767",
+            "group": "packages",
+            "extra": "mean: 3.2472 msec\nrounds: 184"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistune",
+            "value": 27.49308798199574,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0022069",
+            "group": "packages",
+            "extra": "mean: 36.373 msec\nrounds: 25"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown",
+            "value": 15.221475092099833,
+            "unit": "iter/sec",
+            "range": "stddev: 0.014831",
+            "group": "packages",
+            "extra": "mean: 65.697 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown_extra",
+            "value": 11.72967978205872,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0036086",
+            "group": "packages",
+            "extra": "mean: 85.254 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistletoe",
+            "value": 14.537158363622362,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0096193",
+            "group": "packages",
+            "extra": "mean: 68.789 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_panflute",
+            "value": 2.3569020904613205,
+            "unit": "iter/sec",
+            "range": "stddev: 0.018247",
+            "group": "packages",
+            "extra": "mean: 424.29 msec\nrounds: 20"
           }
         ]
       }
