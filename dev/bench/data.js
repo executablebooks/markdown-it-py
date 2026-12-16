@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797427981844,
+  "lastUpdate": 1797428363788,
   "repoUrl": "https://github.com/executablebooks/markdown-it-py",
   "xAxis": "id",
   "oneChartGroups": [
@@ -34205,6 +34205,84 @@ window.BENCHMARK_DATA = {
             "range": "stddev: 0.010450",
             "group": "packages",
             "extra": "mean: 703.56 msec\nrounds: 20"
+          }
+        ]
+      },
+      {
+        "cpu": {
+          "speed": "0.00",
+          "cores": 4,
+          "physicalCores": 2,
+          "processors": 1
+        },
+        "extra": {
+          "pythonVersion": "3.10.22"
+        },
+        "commit": {
+          "id": "a006f10591d77acd1577c2b99b7a995fa464d511",
+          "message": "🐛 FIX: Honor empty rule lists in custom presets (#467)\n\nAn empty `rules` or `rules2` list in a custom preset's `components` was\ntreated as missing, because an empty list is falsy in Python, so every rule\nin that chain stayed enabled. markdown-it JS treats an empty array as\npresent. The lists are now checked against None, so an empty list disables\nthe chain. Only core, block and inline have `rules` and only inline has\n`rules2`, as in markdown-it 15.1.0; lists under other keys are ignored.\nThe docs describe what an empty list does for each chain.",
+          "timestamp": "2026-12-16T14:38:23+01:00",
+          "url": "https://github.com/executablebooks/markdown-it-py/commit/a006f10591d77acd1577c2b99b7a995fa464d511",
+          "distinct": true,
+          "tree_id": "200368bbb8aa2f2bc6ce1f94cfe58e418a4eb1e9"
+        },
+        "date": 1797428362633,
+        "benches": [
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_py",
+            "value": 10.158802791267524,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0049962",
+            "group": "packages",
+            "extra": "mean: 98.437 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_pyrs",
+            "value": 189.64368919061408,
+            "unit": "iter/sec",
+            "range": "stddev: 0.000052742",
+            "group": "packages",
+            "extra": "mean: 5.2730 msec\nrounds: 112"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistune",
+            "value": 14.987496048200141,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0038887",
+            "group": "packages",
+            "extra": "mean: 66.722 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown",
+            "value": 8.23739214217691,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0010285",
+            "group": "packages",
+            "extra": "mean: 121.40 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown_extra",
+            "value": 6.11702017162764,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0047358",
+            "group": "packages",
+            "extra": "mean: 163.48 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistletoe",
+            "value": 7.0769933576731985,
+            "unit": "iter/sec",
+            "range": "stddev: 0.036288",
+            "group": "packages",
+            "extra": "mean: 141.30 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_panflute",
+            "value": 1.3772195411117458,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0078610",
+            "group": "packages",
+            "extra": "mean: 726.10 msec\nrounds: 20"
           }
         ]
       }
