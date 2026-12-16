@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797381427050,
+  "lastUpdate": 1797381778054,
   "repoUrl": "https://github.com/executablebooks/markdown-it-py",
   "xAxis": "id",
   "oneChartGroups": [
@@ -33191,6 +33191,84 @@ window.BENCHMARK_DATA = {
             "range": "stddev: 0.0048983",
             "group": "packages",
             "extra": "mean: 564.65 msec\nrounds: 20"
+          }
+        ]
+      },
+      {
+        "cpu": {
+          "speed": "0.00",
+          "cores": 4,
+          "physicalCores": 2,
+          "processors": 1
+        },
+        "extra": {
+          "pythonVersion": "3.10.22"
+        },
+        "commit": {
+          "id": "6901312f089ab56ab9d9cfa2459aec1677f626bf",
+          "message": "🐛 FIX: Keep a quoted blank last line in an unclosed fence (#516)\n\nThe closing-fence search now treats a line with nothing left on it as \"not a closing fence\" and continues, as markdown-it does, so an unclosed fence inside a container keeps a blank last line that has no newline after it (token map and content now equal markdown-it 14.1.0 / 15.1.0). Builds on the getLines bounds fix (#514).",
+          "timestamp": "2026-12-16T01:41:58+01:00",
+          "url": "https://github.com/executablebooks/markdown-it-py/commit/6901312f089ab56ab9d9cfa2459aec1677f626bf",
+          "distinct": true,
+          "tree_id": "1eb7cae0983246277ba73298124e6e0e54da15a5"
+        },
+        "date": 1797381776795,
+        "benches": [
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_py",
+            "value": 9.347438065251753,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0045476",
+            "group": "packages",
+            "extra": "mean: 106.98 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_pyrs",
+            "value": 201.60937868972243,
+            "unit": "iter/sec",
+            "range": "stddev: 0.000050360",
+            "group": "packages",
+            "extra": "mean: 4.9601 msec\nrounds: 121"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistune",
+            "value": 13.249687130997565,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0034583",
+            "group": "packages",
+            "extra": "mean: 75.473 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown",
+            "value": 7.849362106870915,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0013856",
+            "group": "packages",
+            "extra": "mean: 127.40 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown_extra",
+            "value": 5.7313042129903415,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0034932",
+            "group": "packages",
+            "extra": "mean: 174.48 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistletoe",
+            "value": 7.587662390994274,
+            "unit": "iter/sec",
+            "range": "stddev: 0.015594",
+            "group": "packages",
+            "extra": "mean: 131.79 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_panflute",
+            "value": 1.4047763078029398,
+            "unit": "iter/sec",
+            "range": "stddev: 0.013214",
+            "group": "packages",
+            "extra": "mean: 711.86 msec\nrounds: 20"
           }
         ]
       }
