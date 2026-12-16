@@ -107,17 +107,20 @@ class SyntaxTreeNode:
         """
 
         def recursive_collect_tokens(node: Self, token_list: list[Token]) -> None:
-            if node.type == "root":
+            if node.is_root:
                 for child in node.children:
                     recursive_collect_tokens(child, token_list)
             elif node.token:
                 token = node.token
-                if token.children is not None:
+                original_children = token.children
+                if node.children or original_children is not None:
                     children: list[Token] = []
                     for child in node.children:
                         recursive_collect_tokens(child, children)
-                    if len(children) != len(token.children) or not all(
-                        map(operator.is_, children, token.children)
+                    if (
+                        original_children is None
+                        or len(children) != len(original_children)
+                        or not all(map(operator.is_, children, original_children))
                     ):
                         token = token.copy(children=children)
                 token_list.append(token)
