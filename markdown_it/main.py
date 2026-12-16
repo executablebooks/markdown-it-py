@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Generator, Iterable, Mapping, MutableMapping
 from contextlib import contextmanager
+from functools import partial
 from types import MethodType
 from typing import Any, Literal, overload
 
@@ -234,7 +235,13 @@ class MarkdownIt:
             rules, ``function`` will silently never be called.
         """
         if self.renderer.__output__ == fmt:
-            bind = getattr(function, "__get__", None)
+            # functools.partial gained a __get__ in Python 3.13 that warns and
+            # returns the partial unbound, so bind it explicitly on every version
+            bind = (
+                None
+                if isinstance(function, partial)
+                else getattr(function, "__get__", None)
+            )
             rule = (
                 bind(self.renderer)
                 if bind is not None
