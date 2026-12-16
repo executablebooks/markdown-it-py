@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797382831209,
+  "lastUpdate": 1797415588678,
   "repoUrl": "https://github.com/executablebooks/markdown-it-py",
   "xAxis": "id",
   "oneChartGroups": [
@@ -33425,6 +33425,84 @@ window.BENCHMARK_DATA = {
             "range": "stddev: 0.0059146",
             "group": "packages",
             "extra": "mean: 480.92 msec\nrounds: 20"
+          }
+        ]
+      },
+      {
+        "cpu": {
+          "speed": "0.00",
+          "cores": 4,
+          "physicalCores": 2,
+          "processors": 1
+        },
+        "extra": {
+          "pythonVersion": "3.10.22"
+        },
+        "commit": {
+          "id": "6b8f0284d73cdb2ac15a6f370c3e9721515afe43",
+          "message": "📚 DOCS: Update contributor code style setup (#518)\n\nThe contributing guide now says ruff both lints and formats the code, and sets up pre-commit from the `pre_commit` dependency group with uv.\n\nRecreated from #497, whose branch does not allow maintainer edits.\n\nCo-authored-by: Akay-74 <186551075+Akay-74@users.noreply.github.com>",
+          "timestamp": "2026-12-16T11:05:20+01:00",
+          "url": "https://github.com/executablebooks/markdown-it-py/commit/6b8f0284d73cdb2ac15a6f370c3e9721515afe43",
+          "distinct": true,
+          "tree_id": "020672ffaa62c17f0122fc9ff098cf9597f947c8"
+        },
+        "date": 1797415587519,
+        "benches": [
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_py",
+            "value": 15.200203418243062,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0038393",
+            "group": "packages",
+            "extra": "mean: 65.789 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_pyrs",
+            "value": 259.347606814299,
+            "unit": "iter/sec",
+            "range": "stddev: 0.000020632",
+            "group": "packages",
+            "extra": "mean: 3.8558 msec\nrounds: 166"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistune",
+            "value": 21.812078465496654,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0024334",
+            "group": "packages",
+            "extra": "mean: 45.846 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown",
+            "value": 12.616746437297333,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00053022",
+            "group": "packages",
+            "extra": "mean: 79.260 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown_extra",
+            "value": 8.980959425710985,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0055710",
+            "group": "packages",
+            "extra": "mean: 111.35 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistletoe",
+            "value": 11.823802184620314,
+            "unit": "iter/sec",
+            "range": "stddev: 0.013981",
+            "group": "packages",
+            "extra": "mean: 84.575 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_panflute",
+            "value": 2.10336145256822,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0067082",
+            "group": "packages",
+            "extra": "mean: 475.43 msec\nrounds: 20"
           }
         ]
       }
