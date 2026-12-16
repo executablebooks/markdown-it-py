@@ -233,6 +233,18 @@ def test_reset_rules_on_exception():
     assert md.render("# *Title*") == "<h1><em>Title</em></h1>\n"
 
 
+def test_reset_rules_on_keyboard_interrupt():
+    """The rules are also restored for exceptions that do not subclass Exception."""
+    md = MarkdownIt()
+    original = md.get_active_rules()
+
+    with pytest.raises(KeyboardInterrupt), md.reset_rules():
+        md.disable(["text_join", "heading", "emphasis"])
+        raise KeyboardInterrupt
+
+    assert md.get_active_rules() == original
+
+
 def test_parseInline():
     md = MarkdownIt()
     tokens = md.parseInline("abc\n\n> xyz")
