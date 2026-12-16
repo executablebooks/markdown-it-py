@@ -169,6 +169,16 @@ def test_leading_utf8_bom(route, tmp_path, capsys):
     assert capsys.readouterr().out == "<h1>title</h1>\n<p>keep\ufeffthis</p>\n"
 
 
+def test_redirected_stdin_strips_a_leading_bom(monkeypatch):
+    """The mark is stripped even when stdin was opened in another encoding."""
+    monkeypatch.delenv("PYTHONIOENCODING", raising=False)
+    monkeypatch.setattr(sys, "stdin", _redirected("cp1252", b"\xef\xbb\xbf# title"))
+    stdout = _redirected("cp1252")
+    monkeypatch.setattr(sys, "stdout", stdout)
+    assert parse.main(["--stdin"]) == 0
+    assert _written(stdout) == b"<h1>title</h1>\n"
+
+
 def test_multiple_files():
     with tempfile.TemporaryDirectory() as tempdir:
         path1 = pathlib.Path(tempdir).joinpath("test1.md")
