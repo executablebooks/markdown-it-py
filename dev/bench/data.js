@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797380451456,
+  "lastUpdate": 1797380826135,
   "repoUrl": "https://github.com/executablebooks/markdown-it-py",
   "xAxis": "id",
   "oneChartGroups": [
@@ -32957,6 +32957,84 @@ window.BENCHMARK_DATA = {
             "range": "stddev: 0.010024",
             "group": "packages",
             "extra": "mean: 573.31 msec\nrounds: 20"
+          }
+        ]
+      },
+      {
+        "cpu": {
+          "speed": "0.00",
+          "cores": 4,
+          "physicalCores": 2,
+          "processors": 1
+        },
+        "extra": {
+          "pythonVersion": "3.10.22"
+        },
+        "commit": {
+          "id": "8ef7b5a729085c37ce956b822ae69434a399d2ad",
+          "message": "🐛 FIX: Autolink no longer accepts a destination that ends in a newline (#506)",
+          "timestamp": "2026-12-16T01:26:15+01:00",
+          "url": "https://github.com/executablebooks/markdown-it-py/commit/8ef7b5a729085c37ce956b822ae69434a399d2ad",
+          "distinct": true,
+          "tree_id": "1dd73f57248feeb259ac0845bb0af994f91f5830"
+        },
+        "date": 1797380824957,
+        "benches": [
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_py",
+            "value": 15.52402067229774,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0024878",
+            "group": "packages",
+            "extra": "mean: 64.416 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_pyrs",
+            "value": 260.3719858123866,
+            "unit": "iter/sec",
+            "range": "stddev: 0.000019933",
+            "group": "packages",
+            "extra": "mean: 3.8407 msec\nrounds: 171"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistune",
+            "value": 22.14626025426417,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0015268",
+            "group": "packages",
+            "extra": "mean: 45.154 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown",
+            "value": 12.806245743332548,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00033136",
+            "group": "packages",
+            "extra": "mean: 78.087 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown_extra",
+            "value": 9.214920538553825,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0023983",
+            "group": "packages",
+            "extra": "mean: 108.52 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistletoe",
+            "value": 12.302842035248329,
+            "unit": "iter/sec",
+            "range": "stddev: 0.010525",
+            "group": "packages",
+            "extra": "mean: 81.282 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_panflute",
+            "value": 2.206177497556761,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0065924",
+            "group": "packages",
+            "extra": "mean: 453.27 msec\nrounds: 20"
           }
         ]
       }
