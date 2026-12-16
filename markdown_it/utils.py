@@ -37,9 +37,9 @@ class OptionsType(TypedDict):
     highlight: Callable[[str, str, str], str] | None
     """Highlighter function: (content, lang, attrs) -> str."""
     highlight_verbatim: NotRequired[bool]
-    """Return nonempty highlighter output unchanged, without a code wrapper.
+    """Return non-empty highlighter output unchanged, without a code wrapper.
 
-    This Python only option defaults to False.
+    This Python-only option defaults to False.
     """
     store_labels: NotRequired[bool]
     """Store link label in link/image token's metadata (under Token.meta['label']).

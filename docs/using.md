@@ -143,11 +143,14 @@ def highlight_code(code: str, language: str, attrs: str) -> str:
 md = MarkdownIt("commonmark", {"highlight": highlight_code, "highlight_verbatim": True})
 ```
 
-This Python only option defaults to `False`. When enabled, a nonempty callback
+This Python-only option defaults to `False`. When enabled, a non-empty callback
 result is returned exactly as supplied, including its line endings; no wrapper,
-language class or newline is added. The callback is responsible for escaping
-code in its HTML. An empty result, or no callback, still uses the usual escaped
-`<pre><code>` output.
+language class or newline is added (a result that starts with `<pre` also gets
+no newline). Token attributes set by plugins, such as an `{#id .class}` block
+from the mdit-py-plugins attributes plugin, are not applied either: the callback
+receives only the code, the language name and the rest of the info string.
+The callback is responsible for escaping code in its HTML.
+An empty result, or no callback, still uses the usual escaped `<pre><code>` output.
 
 ### Typographic components
 
