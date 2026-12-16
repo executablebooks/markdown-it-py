@@ -62,10 +62,20 @@ You can define this configuration *via* directly supplying a dictionary or a pre
   GitHub-style alerts (`> [!NOTE]`), and single-tilde strikethrough (`~text~`).
   **Important**, to use this configuration you must have `linkify-it-py` installed.
 
+The `xhtmlOut` option controls self-closing tags, including task-list checkbox inputs.
+It defaults to `True` in `commonmark`, `gfm-like`, and `gfm-like2`.
+Set it to `False` to render HTML-style void tags such as `<input>` instead of `<input />`.
+
 ```{jupyter-execute}
 from markdown_it.presets import zero
 zero.make()
 ```
+
+In a custom preset's `components`, an empty `rules` list for `core`, `block` or `inline` disables all rules in that component.
+The same applies to the `inline` component's `rules2` list of post-processing rules; other keys are ignored.
+Omitting either list leaves the corresponding rules unchanged.
+An empty `core` or `block` list leaves nothing to parse a document with, as in markdown-it JS:
+`render` then returns an empty string (`core`) or raises an error for any non-blank input (`block`).
 
 ```{jupyter-execute}
 md = MarkdownIt("zero")
@@ -102,6 +112,7 @@ md.enable(["list", "emphasis"]).render("- __*emphasise this*__")
 ```
 
 You can temporarily modify rules with the `reset_rules` context manager.
+It restores the previously active rules even if an exception leaves the block.
 
 ```{jupyter-execute}
 with md.reset_rules():
@@ -454,6 +465,7 @@ md.render("*a*")
 
 This is a slight change to the JS version, where the renderer argument is at the end.
 Also `add_render_rule` method is specific to Python, rather than adding directly to the `md.renderer.rules`, this ensures the method is bound to the renderer.
+Callable objects such as `functools.partial` are also supported, provided their remaining arguments follow the same renderer-first signature.
 
 +++
 
