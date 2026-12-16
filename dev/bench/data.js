@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797425347423,
+  "lastUpdate": 1797425783855,
   "repoUrl": "https://github.com/executablebooks/markdown-it-py",
   "xAxis": "id",
   "oneChartGroups": [
@@ -33659,6 +33659,84 @@ window.BENCHMARK_DATA = {
             "range": "stddev: 0.0079292",
             "group": "packages",
             "extra": "mean: 557.31 msec\nrounds: 20"
+          }
+        ]
+      },
+      {
+        "cpu": {
+          "speed": "0.00",
+          "cores": 4,
+          "physicalCores": 2,
+          "processors": 1
+        },
+        "extra": {
+          "pythonVersion": "3.10.22"
+        },
+        "commit": {
+          "id": "6c68771988a82fc03e39e2f8383019d23cbcf421",
+          "message": "🐛 FIX: Keep the hard line break after a literal backslash (#482)\n\nA backslash before a space is a literal backslash (CommonMark 6.1), but the\nescape rule consumed the space with it, so a backslash followed by two\ntrailing spaces gave a soft break instead of a hard line break (6.7). The\nbackslash is now emitted on its own and the space is left for the newline\nrule, as in markdown-it 14.3.0 (markdown-it/markdown-it#1185). Adds upstream's\ncommonmark_extras fixture for the case.\n\nCo-authored-by: eeshsaxena <139802361+eeshsaxena@users.noreply.github.com>",
+          "timestamp": "2026-12-16T13:55:40+01:00",
+          "url": "https://github.com/executablebooks/markdown-it-py/commit/6c68771988a82fc03e39e2f8383019d23cbcf421",
+          "distinct": true,
+          "tree_id": "6a1c9448a4b95fa241dfb93331d4a480e6d675e7"
+        },
+        "date": 1797425782784,
+        "benches": [
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_py",
+            "value": 17.250177867662153,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0082536",
+            "group": "packages",
+            "extra": "mean: 57.970 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_markdown_it_pyrs",
+            "value": 299.0580445322778,
+            "unit": "iter/sec",
+            "range": "stddev: 0.000044554",
+            "group": "packages",
+            "extra": "mean: 3.3438 msec\nrounds: 172"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistune",
+            "value": 25.539198663626085,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0040671",
+            "group": "packages",
+            "extra": "mean: 39.155 msec\nrounds: 23"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown",
+            "value": 14.914991632316783,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0043612",
+            "group": "packages",
+            "extra": "mean: 67.047 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_pymarkdown_extra",
+            "value": 10.587457089241518,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0047538",
+            "group": "packages",
+            "extra": "mean: 94.451 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_mistletoe",
+            "value": 12.30133748973547,
+            "unit": "iter/sec",
+            "range": "stddev: 0.021868",
+            "group": "packages",
+            "extra": "mean: 81.292 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarking/bench_packages.py::test_panflute",
+            "value": 2.127060683787622,
+            "unit": "iter/sec",
+            "range": "stddev: 0.017262",
+            "group": "packages",
+            "extra": "mean: 470.13 msec\nrounds: 20"
           }
         ]
       }
