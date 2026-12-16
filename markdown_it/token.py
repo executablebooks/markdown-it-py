@@ -156,7 +156,15 @@ class Token:
             dictionaries, pass in ``collections.OrderedDict``.
 
         """
-        mapping = dict_factory((f.name, getattr(self, f.name)) for f in dc.fields(self))
+        if type(self) is Token and dict_factory is dict:
+            mapping: MutableMapping[str, Any] = {
+                name: getattr(self, name) for name in _TOKEN_FIELD_NAMES
+            }
+        else:
+            # Subclasses may define extra fields, and factories accept pairs.
+            mapping = dict_factory(
+                (f.name, getattr(self, f.name)) for f in dc.fields(self)
+            )
         if filter:
             mapping = dict_factory((k, v) for k, v in mapping.items() if filter(k, v))
         if as_upstream and "attrs" in mapping:
@@ -187,3 +195,6 @@ class Token:
         if token.children:
             token.children = [cls.from_dict(c) for c in token.children]  # type: ignore[arg-type]
         return token
+
+
+_TOKEN_FIELD_NAMES = tuple(field.name for field in dc.fields(Token))
