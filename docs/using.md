@@ -119,7 +119,11 @@ md.renderInline("__*emphasise this*__")
 (md/parsing-rules)=
 ### Parsing rules
 
-`get_all_rules()` groups the built-in rules into four chains (`core`, `block`, `inline`, and `inline2`), listed in execution order below.
+`get_all_rules()` groups the built-in rules into four chains: `core`, `block`, `inline`, and `inline2`.
+The `core` chain runs first and drives the others: its `block` rule runs the `block` chain,
+and its `inline` rule runs the `inline` chain, then `inline2`, on each inline token.
+Within each table below, the rules are listed in execution order:
+`core` and `inline2` rules run one after another, while `block` and `inline` rules are tried in that order at each position, and the first one that matches wins.
 Rules are toggled as a whole by name: for example, `heading` covers all ATX heading levels (`#` through `######`) and `lheading` covers Setext headings (`===` and `---`), without per-level options on the built-in rule.
 `enable()` and `disable()` apply to every chain that contains a given name (for instance, `emphasis`, `strikethrough`, and `linkify` each span two chains).
 
@@ -132,6 +136,7 @@ Some rules also depend on parser options even when the rule is enabled:
 `alerts` (`blockquote`),
 and `strikethrough_single_tilde` (`strikethrough`).
 Rendered HTML examples below use the default `commonmark` preset (`xhtmlOut=True`), or `gfm-like` for GFM rules (`table`, `strikethrough`, `linkify`).
+The HTML is abbreviated: newlines between tags are left out, inline examples omit the surrounding `<p>`, and `...` stands for elided content.
 
 #### Block rules (`block`)
 
@@ -155,8 +160,8 @@ Rendered HTML examples below use the default `commonmark` preset (`xhtmlOut=True
 | --- | --- | --- | --- | --- |
 | `text` | Plain text between inline markup characters | `hello` | `hello` | [CommonMark Textual content](https://spec.commonmark.org/0.31.2/#textual-content) |
 | `linkify` | Inline autolinking for URLs with a scheme (requires `linkify=True` and `linkify-it-py`; see [](md/linkify)) | `https://example.com` | `<a href="https://example.com">https://example.com</a>` | [GFM Autolinks](https://github.github.com/gfm/#autolinks-extension-) |
-| `newline` | Soft and hard line breaks (trailing two spaces or `\`, or every newline when `breaks=True`) | `a  \nb` | `a<br />\nb` | [CommonMark Hard](https://spec.commonmark.org/0.31.2/#hard-line-breaks) and [Soft line breaks](https://spec.commonmark.org/0.31.2/#soft-line-breaks) |
-| `escape` | Backslash escapes for ASCII punctuation | `\*text\*` | `*text*` | [CommonMark Backslash escapes](https://spec.commonmark.org/0.31.2/#backslash-escapes) |
+| `newline` | Soft line breaks, and hard line breaks from two or more trailing spaces (a backslash hard break is handled by `escape`); soft breaks render as `<br />` when `breaks=True` | `a  \nb` | `a<br />\nb` | [CommonMark Hard](https://spec.commonmark.org/0.31.2/#hard-line-breaks) and [Soft line breaks](https://spec.commonmark.org/0.31.2/#soft-line-breaks) |
+| `escape` | Backslash escapes for ASCII punctuation, and hard line breaks from a backslash at the end of a line | `\*text\*` | `*text*` | [CommonMark Backslash escapes](https://spec.commonmark.org/0.31.2/#backslash-escapes) |
 | `backticks` | Inline code spans delimited by backticks | `` `code` `` | `<code>code</code>` | [CommonMark Code spans](https://spec.commonmark.org/0.31.2/#code-spans) |
 | `strikethrough` | GFM strikethrough (`~~text~~`, or `~text~` when `strikethrough_single_tilde=True`; paired with `inline2` `strikethrough`) | `~~del~~` | `<s>del</s>` | [GFM Strikethrough](https://github.github.com/gfm/#strikethrough-extension-) |
 | `emphasis` | Emphasis (`*`, `_`) and strong emphasis (`**`, `__`); paired with `inline2` `emphasis` | `*em* **strong**` | `<em>em</em> <strong>strong</strong>` | [CommonMark Emphasis and strong emphasis](https://spec.commonmark.org/0.31.2/#emphasis-and-strong-emphasis) |
