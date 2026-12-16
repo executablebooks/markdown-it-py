@@ -191,6 +191,42 @@ These top-level rules orchestrate parsing and post-process the token stream (see
 | `smartquotes` | Converts straight quotes to curly quotes when `typographer=True` (see [](md/typographic-components)) |
 | `text_join` | Joins adjacent `text` and `text_special` tokens into single `text` tokens after inline parsing |
 
+### Syntax highlighting
+
+The `highlight` option accepts a callback `(code, language, attrs) -> str` for
+fenced code blocks. Its HTML is normally wrapped in `<pre><code>`, unless it
+starts with `<pre`. Returning an empty string uses the default escaped code.
+
+When a highlighter supplies a complete HTML block, such as Pygments' default
+`<div class="highlight">` wrapper, set `highlight_verbatim=True`:
+
+```python
+from pygments import highlight
+from pygments.formatters import HtmlFormatter
+from pygments.lexers import get_lexer_by_name
+from pygments.util import ClassNotFound
+
+
+def highlight_code(code: str, language: str, attrs: str) -> str:
+    try:
+        lexer = get_lexer_by_name(language)
+    except ClassNotFound:
+        return ""
+    return highlight(code, lexer, HtmlFormatter())
+
+
+md = MarkdownIt("commonmark", {"highlight": highlight_code, "highlight_verbatim": True})
+```
+
+This Python-only option defaults to `False`. When enabled, a non-empty callback
+result is returned exactly as supplied, including its line endings; no wrapper,
+language class or newline is added (a result that starts with `<pre` also gets
+no newline). Token attributes set by plugins, such as an `{#id .class}` block
+from the mdit-py-plugins attributes plugin, are not applied either: the callback
+receives only the code, the language name and the rest of the info string.
+The callback is responsible for escaping code in its HTML.
+An empty result, or no callback, still uses the usual escaped `<pre><code>` output.
+
 (md/typographic-components)=
 ### Typographic components
 
