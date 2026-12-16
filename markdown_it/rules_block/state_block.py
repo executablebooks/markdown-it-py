@@ -222,6 +222,7 @@ class StateBlock(StateBase):
             return ""
 
         queue = [""] * (end - begin)
+        src_len = len(self.src)
 
         i = 1
         while line < end:
@@ -232,6 +233,14 @@ class StateBlock(StateBase):
                 if line + 1 < end or keepLastLF
                 else self.eMarks[line]
             )
+            if last > src_len:
+                # The last line of a source with no trailing "\n" has no "\n" to
+                # keep, so `last` must not pass the end of the source: the indent
+                # loop below would read `src[len(src)]` on a line that starts there
+                # (upstream reads NaN, and its slice clamps). A quoted empty last
+                # line, the `>` that ends `> - <!--\n>`, starts there, because
+                # blockquote moves its bMarks past `>`.
+                last = src_len
 
             while (first < last) and (lineIndent < indent):
                 ch = self.src[first]
