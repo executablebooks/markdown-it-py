@@ -1,3 +1,5 @@
+from collections import OrderedDict
+from dataclasses import dataclass
 import warnings
 
 import pytest
@@ -34,6 +36,24 @@ def test_token():
         assert token.attrIndex("a") == 0
         assert token.attrIndex("x") == 1
         assert token.attrIndex("j") == -1
+
+
+def test_serialization_fields_and_factory() -> None:
+    """Keep subclass fields and factory order when serializing child tokens."""
+
+    @dataclass
+    class CustomToken(Token):
+        extra: str = "value"
+
+    token = Token("inline", "", 0, children=[CustomToken("custom", "", 0)])
+    result = token.as_dict()
+    ordered = token.as_dict(dict_factory=OrderedDict)
+
+    assert isinstance(ordered, OrderedDict)
+    assert isinstance(ordered["children"][0], OrderedDict)
+    assert result == ordered
+    assert list(result) == list(ordered)
+    assert result["children"][0]["extra"] == "value"
 
 
 def test_serialization():
