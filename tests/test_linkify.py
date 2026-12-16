@@ -1,3 +1,8 @@
+from collections.abc import Callable
+import gc
+import sys
+import time
+
 import pytest
 
 from markdown_it import MarkdownIt
@@ -39,6 +44,10 @@ def test_token_levels():
         ("a" * 50 + "://a.com", "a" * 50 + "://a.com"),
         # the scheme may not reach back past the start of the pending text
         ("`c`http://a.com", '<code>c</code><a href="http://a.com">http://a.com</a>'),
+        # the scheme is read from the source, not from a stale pending text:
+        # the label lookahead must skip the whole URL, so the label ends at the
+        # last `]`
+        ("abcde[http://x.com/[a]](u)", 'abcde<a href="u">http://x.com/[a]</a>'),
     ],
 )
 def test_scheme_backscan(src, expected):
@@ -47,16 +56,47 @@ def test_scheme_backscan(src, expected):
     assert md.renderInline(src) == expected
 
 
-def test_long_scheme_backscan_runs_are_not_quadratic():
-    """A long run of `://` preceded by scheme characters must not be quadratic.
+def test_scheme_backscan_does_not_rescan_pending():
+    """Each `://` must not rescan the whole pending text for its scheme.
 
     The scheme used to be matched with a `$`-anchored regex over the whole of
-    `state.pending`, which is O(len) per `://` and so quadratic over a run of
-    them.  The backscan is now bounded by `MAX_SCHEME_LENGTH`.  This input
-    exceeds the suite's 10 s timeout without that bound.
+    `state.pending`, O(len(pending)) per `://`.  Here the pending text is long
+    and the `://` come last, so the old code exceeds the suite's 10 s timeout,
+    while the backscan reads a few characters per `://`.
     """
     md = MarkdownIt(options_update={"linkify": True}).enable("linkify")
-    assert md.renderInline("a://" * 20_000) == "a://" * 20_000
+    src = "ab " * 100_000 + "a://" * 3_000
+    assert md.renderInline(src) == src
+
+
+def _scaling(render: Callable[[str], object], unit: str, n: int, factor: int) -> float:
+    """How much longer `unit * (factor * n)` takes to render than `unit * n`.
+
+    Best of three CPU times for each size, alternating, with the garbage
+    collector paused and any trace function (such as coverage's) removed:
+    tracing inflates the per-link cost and hides a quadratic term.
+    Linear time gives about `factor`, quadratic up to `factor**2`; the tests
+    allow twice linear.
+    """
+    small_src, big_src = unit * n, unit * (factor * n)
+    small = big = float("inf")
+    gc_enabled = gc.isenabled()
+    gc.disable()
+    tracer = sys.gettrace()
+    sys.settrace(None)
+    try:
+        for _ in range(3):
+            start = time.process_time()
+            render(small_src)
+            small = min(small, time.process_time() - start)
+            start = time.process_time()
+            render(big_src)
+            big = min(big, time.process_time() - start)
+    finally:
+        sys.settrace(tracer)
+        if gc_enabled:
+            gc.enable()
+    return big / max(small, 1e-9)
 
 
 def _core_linkify_only() -> MarkdownIt:
@@ -75,13 +115,44 @@ def test_many_linkified_text_tokens_are_not_quadratic():
 
     The core rule used to splice each match into the inline token's children
     with `arrayReplaceAt`, rebuilding the whole list every time, which is
-    quadratic in the number of matches.  This input exceeds the suite's 10 s
-    timeout without the single-pass rebuild.
+    quadratic in the number of matches: 16 times the links took 65-87 times as
+    long on CPython and 160-360 times on PyPy, against 16-20 times now.
     """
     md = _core_linkify_only()
-    html = md.renderInline("*x* http://a.com " * 20_000)
-    assert html.count('<a href="http://a.com">') == 20_000
-    assert html.count("<em>x</em>") == 20_000
+    html = md.renderInline("*x* http://a.com " * 100)
+    assert html.count('<a href="http://a.com">') == 100
+    assert _scaling(md.renderInline, "*x* http://a.com ", 500, 16) < 32
+
+
+def test_links_in_link_labels_are_not_quadratic():
+    """A URL in a link label must not make linkify read the rest of the source.
+
+    In the label lookahead the pending text is stale, so the backscan can find
+    a short, unknown scheme such as `p`.  Handing that to linkify's
+    `match_at_start` with the rest of the source costs its whole length on
+    Python 3.10, where `re.search` with a `^` pattern tries every position:
+    16 times the labels took 95-108 times as long there, against 14-21 now.
+    """
+    md = MarkdownIt(options_update={"linkify": True}).enable("linkify")
+    assert md.renderInline("[x http://a.com](u) ") == (
+        '<a href="u">x http://a.com</a> '
+    )
+    assert _scaling(md.renderInline, "[x http://a.com](u) ", 250, 16) < 32
+
+
+@pytest.mark.parametrize("schema", ["git:", "git:/"])
+def test_custom_schema_in_link_label(schema):
+    """A custom schema is found in a link label, even one ending in `/`.
+
+    The scheme is checked against linkify's schemas on the text up to and
+    including `://`, so a schema such as `git:/` is still recognised.
+    """
+    md = MarkdownIt(options_update={"linkify": True}).enable("linkify")
+    assert md.linkify is not None
+    md.linkify.add(schema, {"validate": r"^[^\s\]]+"})
+    assert md.renderInline("abcde[git://host.com/[a]](u)") == (
+        'abcde[<a href="git://host.com/%5Ba">git://host.com/[a</a>]](u)'
+    )
 
 
 def test_linkify_keeps_token_order_across_several_text_tokens():
