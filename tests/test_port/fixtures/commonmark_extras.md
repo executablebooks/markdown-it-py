@@ -49,6 +49,20 @@ Reference labels: support ligatures (equivalent according to unicode case foldin
 <p><a href="/url">ﬀﬁﬂ</a></p>
 .
 
+Unicode spaces are not stripped or collapsed when matching reference labels
+(CommonMark 0.31.2 4.7).
+.
+[foo bar]
+
+[ foo]
+
+[foo bar]: /url
+[foo]: /url
+.
+<p>[foo bar]</p>
+<p>[ foo]</p>
+.
+
 Reference can be interrupted by other rules
 .
 [foo]: /url 'title
