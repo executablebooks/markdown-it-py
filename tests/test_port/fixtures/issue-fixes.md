@@ -219,18 +219,18 @@ text
 <p>after</p>
 .
 
-#437 a no-break space (U+00A0) after a type 6 tag name still starts an HTML block
+#437 a no-break space (U+00A0) after a type 6 tag name does not start an HTML block (markdown-it 15.1.0)
 .
 para
 <div class="x">
 text
 .
-<p>para</p>
-<div class="x">
-text
+<p>para
+&lt;div class=&quot;x&quot;&gt;
+text</p>
 .
 
-#437 a no-break space (U+00A0) after a type 1 tag name still starts an HTML block
+#437 a no-break space (U+00A0) after a type 1 tag name does not start an HTML block (markdown-it 15.1.0)
 .
 para
 <pre >
@@ -238,9 +238,8 @@ para
 *a*
 </pre>
 .
-<p>para</p>
-<pre >
-
-*a*
-</pre>
+<p>para
+&lt;pre &gt;</p>
+<p><em>a</em>
+</pre></p>
 .

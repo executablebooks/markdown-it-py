@@ -881,6 +881,20 @@ foo
 <!bar baz>
 .
 
+Only spaces and tabs (not Unicode spaces) end a tag name or follow a tag in
+HTML block start conditions (CommonMark 0.31.2 4.6).
+.
+<pre x>
+
+<div x>
+
+<b> 
+.
+<p>&lt;pre x&gt;</p>
+<p>&lt;div x&gt;</p>
+<p><b> </p>
+.
+
 Backslash before a space (CommonMark 0.31.2 6.1) keeps the backslash literal and
 does not consume the space, so two trailing spaces still form a hard line break (6.7)
 .

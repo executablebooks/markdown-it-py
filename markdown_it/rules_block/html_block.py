@@ -14,7 +14,7 @@ LOGGER = logging.getLogger(__name__)
 # last argument defines whether it can terminate a paragraph or not
 HTML_SEQUENCES: list[tuple[re.Pattern[str], re.Pattern[str], bool]] = [
     (
-        re.compile(r"^<(?a:(script|pre|style|textarea))(?=(\s|>|$))", re.IGNORECASE),
+        re.compile(r"^<(?a:(script|pre|style|textarea))(?=([ \t]|>|$))", re.IGNORECASE),
         re.compile(r"<\/(?a:(script|pre|style|textarea))>", re.IGNORECASE),
         True,
     ),
@@ -24,12 +24,12 @@ HTML_SEQUENCES: list[tuple[re.Pattern[str], re.Pattern[str], bool]] = [
     (re.compile(r"^<!\[CDATA\["), re.compile(r"\]\]>"), True),
     (
         re.compile(
-            "^</?(?a:(" + "|".join(block_names) + "))(?=(\\s|/?>|$))", re.IGNORECASE
+            "^</?(?a:(" + "|".join(block_names) + "))(?=([ \\t]|/?>|$))", re.IGNORECASE
         ),
         re.compile(r"^$"),
         True,
     ),
-    (re.compile(HTML_OPEN_CLOSE_TAG_STR + "\\s*$"), re.compile(r"^$"), False),
+    (re.compile(HTML_OPEN_CLOSE_TAG_STR + "[ \\t]*$"), re.compile(r"^$"), False),
 ]
 
 
