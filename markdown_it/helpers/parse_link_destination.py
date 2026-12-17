@@ -56,7 +56,9 @@ def parseLinkDestination(string: str, pos: int, maximum: int) -> _Result:
 
         if code == 0x5C and pos + 1 < maximum:
             if charCodeAt(string, pos + 1) == 0x20:
-                break
+                # A backslash before a space is literal; the space ends the destination.
+                pos += 1
+                continue
             pos += 2
             continue
 
