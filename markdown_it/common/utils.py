@@ -290,11 +290,15 @@ def isMdAsciiPunct(ch: int) -> bool:
     return ch in MD_ASCII_PUNCT
 
 
+_LABEL_WHITESPACE_RE = re.compile(r"[ \t\n\r]+")
+
+
 def normalizeReference(string: str) -> str:
     """Helper to unify [reference labels]."""
-    # Trim and collapse whitespace
+    # Trim and collapse whitespace: only spaces, tabs and line endings,
+    # a Unicode space is part of the label (CommonMark 4.7)
     #
-    string = MD_TRIM_RE.sub(" ", mdTrim(string))
+    string = _LABEL_WHITESPACE_RE.sub(" ", string.strip(" \t\n\r"))
 
     # In node v10 'ẞ'.toLowerCase() === 'Ṿ', which is presumed to be a bug
     # fixed in v12 (couldn't find any details).
