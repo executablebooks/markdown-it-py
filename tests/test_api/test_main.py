@@ -111,6 +111,29 @@ def test_override_options():
     assert md.options["maxNesting"] == 99
 
 
+def test_set_merges_options():
+    """set() merges into the current options, as in markdown-it.
+
+    A partial options dict must not drop the options it does not mention:
+    previously it replaced them wholesale, so the next render raised
+    ``KeyError: 'maxNesting'``.
+    """
+    md = MarkdownIt("default")
+    md.set({"typographer": True})
+    assert md.options["typographer"] is True
+    assert md.options["maxNesting"] == 100
+    assert md.render('"hi" -- ...\n') == "<p>\u201chi\u201d \u2013 \u2026</p>\n"
+
+
+def test_configure_replaces_options():
+    """configure() loads a preset wholesale, without leaking prior options."""
+    md = MarkdownIt("gfm-like2")
+    assert md.options["tasklists"] is True
+    md.configure("commonmark")
+    assert "tasklists" not in md.options
+    assert md.render("- [ ] todo\n") == "<ul>\n<li>[ ] todo</li>\n</ul>\n"
+
+
 def test_preset_empty_rules() -> None:
     """An empty preset rule list disables the entire specified chain."""
     for component, key, chain in (
