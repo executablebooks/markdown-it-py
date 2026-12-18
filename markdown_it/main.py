@@ -4,7 +4,7 @@ from collections.abc import Callable, Generator, Iterable, Mapping, MutableMappi
 from contextlib import contextmanager
 from functools import partial
 from types import MethodType
-from typing import Any, Literal, overload
+from typing import Any, Literal, cast, overload
 
 from . import helpers, presets
 from .common import normalize_url, utils
@@ -93,15 +93,21 @@ class MarkdownIt:
             "renderer": self.renderer,
         }[name]
 
-    def set(self, options: OptionsType) -> None:
+    def set(self, options: Mapping[str, Any]) -> None:
         """Set parser options (in the same format as in constructor).
         Probably, you will never need it, but you can change options after constructor call.
+
+        The given options are merged into the current options, as in
+        markdown-it, so options that are not given keep their current values.
 
         __Note:__ To achieve the best possible performance, don't modify a
         `markdown-it` instance options on the fly. If you need multiple configurations
         it's best to create multiple instances and initialize each with separate config.
         """
-        self.options = OptionsDict(options)
+        if getattr(self, "options", None) is None:
+            self.options = OptionsDict(cast(OptionsType, dict(options)))
+        else:
+            self.options.update(options)
 
     def configure(
         self, presets: str | PresetType, options_update: Mapping[str, Any] | None = None
@@ -128,7 +134,7 @@ class MarkdownIt:
         if options_update:
             options = {**options, **options_update}  # type: ignore
 
-        self.set(options)
+        self.options = OptionsDict(options)
 
         components = config.get("components") or {}
         # as in markdown-it 15.1.0: only core, block and inline have rules,
