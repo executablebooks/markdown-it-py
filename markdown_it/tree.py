@@ -141,6 +141,11 @@ class SyntaxTreeNode:
 
     @children.setter
     def children(self, value: list[Self]) -> None:
+        for child in self._children:
+            if child.parent is self and all(c is not child for c in value):
+                child.parent = None
+        for child in value:
+            child.parent = self
         self._children = value
 
     @property
@@ -198,7 +203,10 @@ class SyntaxTreeNode:
 
         Returns `None` if this is the last sibling.
         """
-        self_index = self.siblings.index(self)
+        try:
+            self_index = self.siblings.index(self)
+        except ValueError:
+            return None
         if self_index + 1 < len(self.siblings):
             return self.siblings[self_index + 1]
         return None
@@ -209,7 +217,10 @@ class SyntaxTreeNode:
 
         Returns `None` if this is the first sibling.
         """
-        self_index = self.siblings.index(self)
+        try:
+            self_index = self.siblings.index(self)
+        except ValueError:
+            return None
         if self_index - 1 >= 0:
             return self.siblings[self_index - 1]
         return None
