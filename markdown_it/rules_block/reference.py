@@ -122,7 +122,9 @@ def reference(state: StateBlock, startLine: int, _endLine: int, silent: bool) ->
         nextLine += 1
         titleRes = state.md.helpers.parseLinkTitle(string, pos, maximum, titleRes)
 
-    if pos < maximum and titleStart != destEndPos and titleRes.ok:
+    # An empty title still needs to be rolled back if more text follows.
+    hasTitle = pos < maximum and titleStart != destEndPos and titleRes.ok
+    if hasTitle:
         title = titleRes.str
         pos = titleRes.pos
     else:
@@ -137,7 +139,7 @@ def reference(state: StateBlock, startLine: int, _endLine: int, silent: bool) ->
             break
         pos += 1
 
-    if pos < maximum and charCodeAt(string, pos) != 0x0A and title:
+    if pos < maximum and charCodeAt(string, pos) != 0x0A and hasTitle:
         # garbage at the end of the line after title,
         # but it could still be a valid reference if we roll back
         title = ""
