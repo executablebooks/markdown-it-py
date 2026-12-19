@@ -64,6 +64,7 @@ def lheading(state: StateBlock, startLine: int, endLine: int, silent: bool) -> b
 
     if not level:
         # Didn't find valid underline
+        state.parentType = oldParentType
         return False
 
     content = asciiTrim(state.getLines(startLine, nextLine, state.blkIndent, False))
