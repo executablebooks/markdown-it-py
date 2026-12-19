@@ -126,6 +126,23 @@ Escaping entities in links:
 .
 
 
+Numeric references in links: at most seven decimal digits (CommonMark 2.5)
+.
+[link](/&#0000065;/&#00000065; "&#0000065; &#00000065;")
+.
+<p><a href="/A/&amp;#00000065;" title="A &amp;#00000065;">link</a></p>
+.
+
+Numeric references in fence info: at most six hex digits (CommonMark 2.5)
+.
+~~~ &#X000041;&#x0000041;
+code
+~~~
+.
+<pre><code class="A&amp;#x0000041;">code
+</code></pre>
+.
+
 Checking combination of replaceEntities and unescapeMd:
 .
 ~~~ &amp;&bad;\&amp;\\&amp;
