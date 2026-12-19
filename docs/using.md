@@ -165,6 +165,10 @@ The HTML is abbreviated: newlines between tags are left out, inline examples omi
 | `lheading` | Setext headings underlined with `===` (level 1) or `---` (level 2) | `Title` underlined with `===` | `<h1>Title</h1>` | [CommonMark Setext headings](https://spec.commonmark.org/0.31.2/#setext-headings) |
 | `paragraph` | Fallback rule for paragraphs (disabling it raises `RuntimeError` if no other block rule matches) | `hello` | `<p>hello</p>` | [CommonMark Paragraphs](https://spec.commonmark.org/0.31.2/#paragraphs) |
 
+When several link reference definitions use the same label, the first one wins.
+For example, if `[api]: /v1` is followed on the next line by `"" denotes an empty string.`,
+that line is paragraph text. A later `[api]: /v2` does not change the target of `[api]` or `![api]`.
+
 #### Inline rules (`inline`)
 
 | Rule | Description | Example | Rendered HTML | Specification |

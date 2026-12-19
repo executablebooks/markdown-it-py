@@ -77,3 +77,18 @@ def test_reference_title_continued_on_next_line_requires_whitespace() -> None:
     assert md.render('[ref]: <url> "open\nclose"\n\n[ref]') == (
         '<p><a href="url" title="open\nclose">ref</a></p>\n'
     )
+
+
+def test_empty_title_followed_by_text() -> None:
+    """Text after an empty title belongs to the paragraph (CommonMark 209-210)."""
+    md = MarkdownIt()
+    src = '[api]: /v1\n"" denotes an empty string.\n\n[api]: /v2\n\n[api] ![api]'
+    env: dict[str, object] = {}
+    assert md.render(src, env) == (
+        "<p>&quot;&quot; denotes an empty string.</p>\n"
+        '<p><a href="/v1">api</a> <img src="/v1" alt="api" /></p>\n'
+    )
+    assert env["references"] == {"API": {"title": "", "href": "/v1", "map": [0, 1]}}
+    assert md.render('[api]: /v1 "" text\n\n[api]') == (
+        "<p>[api]: /v1 &quot;&quot; text</p>\n<p>[api]</p>\n"
+    )
