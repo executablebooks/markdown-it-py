@@ -312,6 +312,26 @@ def test_sibling_traverse():
     assert text_node.previous_sibling is None
 
 
+def test_children_setter_updates_parent():
+    tree = SyntaxTreeNode(MarkdownIt().parse("a\n\nb"))
+    first, second = tree.children
+    inline = first.children[0]
+    second.children = [inline]
+    assert inline.parent is second
+    assert inline.siblings == [inline]
+    assert inline.next_sibling is None
+    assert inline.previous_sibling is None
+
+
+def test_detached_node_has_no_siblings():
+    tree = SyntaxTreeNode(MarkdownIt().parse("a\n\nb"))
+    detached = tree.children[0]
+    tree.children = [tree.children[1]]
+    assert detached.parent is None
+    assert detached.next_sibling is None
+    assert detached.previous_sibling is None
+
+
 def test_pretty(file_regression):
     md = MarkdownIt("commonmark")
     tokens = md.parse(
@@ -381,3 +401,14 @@ def test_tree_to_tokens_custom_root_type_pair() -> None:
             Token("root_close", "div", -1),
         ]
     )
+
+
+def test_children_setter_full_move():
+    source = SyntaxTreeNode(MarkdownIt().parse("a\n\nb"))
+    target = SyntaxTreeNode(MarkdownIt().parse("x"))
+    a, b = source.children
+    target.children = [a]
+    source.children = [b]
+    assert a.parent is target
+    assert source.children == [b]
+    assert target.children == [a]
