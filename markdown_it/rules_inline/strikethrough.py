@@ -3,6 +3,10 @@ from __future__ import annotations
 
 from .state_inline import Delimiter, StateInline
 
+# Balance single and double tildes separately. A mismatched closer would
+# otherwise consume a valid opener before post-processing (e.g. ~~HEAD~1~~).
+_SINGLE_TILDE = -ord("~")
+
 
 def tokenize(state: StateInline, silent: bool) -> bool:
     """Insert each marker as a separate text token, and add it to delimiter list.
@@ -42,7 +46,7 @@ def tokenize(state: StateInline, silent: bool) -> bool:
         token.content = ch * length
         state.delimiters.append(
             Delimiter(
-                marker=ord(ch),
+                marker=_SINGLE_TILDE if length == 1 else ord(ch),
                 length=0,  # disable "rule of 3" length checks
                 token=len(state.tokens) - 1,
                 end=-1,
@@ -85,13 +89,12 @@ def tokenize(state: StateInline, silent: bool) -> bool:
 def _postProcess(state: StateInline, delimiters: list[Delimiter]) -> None:
     loneMarkers = []
     maximum = len(delimiters)
-    single_tilde = state.md.options.get("strikethrough_single_tilde", False)
 
     i = 0
     while i < maximum:
         startDelim = delimiters[i]
 
-        if startDelim.marker != 0x7E:  # /* ~ */
+        if startDelim.marker not in (0x7E, _SINGLE_TILDE):
             i += 1
             continue
 
@@ -100,15 +103,6 @@ def _postProcess(state: StateInline, delimiters: list[Delimiter]) -> None:
             continue
 
         endDelim = delimiters[startDelim.end]
-
-        # In single-tilde mode, opener and closer must have the same width
-        # (both `~` or both `~~`).  The width is stored in the text token.
-        if single_tilde:
-            opener_content = state.tokens[startDelim.token].content
-            closer_content = state.tokens[endDelim.token].content
-            if opener_content != closer_content:
-                i += 1
-                continue
 
         markup = state.tokens[startDelim.token].content
 
