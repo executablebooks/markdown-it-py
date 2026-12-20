@@ -65,6 +65,7 @@ Other packages build on it.
 Syntax plugins:
 
 - [mdit-py-plugins](https://github.com/executablebooks/mdit-py-plugins): the plugin collection described above.
+- [mdit-py-paymos](https://github.com/Paymos-labs/mdit-py-paymos): syntax plugin for [Paymos](https://paymos.io/) crypto payment checkout directives, invoice status badges, and zero-leak credential redaction in rendered Markdown.
 
 Renderers, which turn the token stream into another format:
 
