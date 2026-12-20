@@ -5,7 +5,7 @@ import logging
 import re
 
 from ..common.html_blocks import block_names
-from ..common.html_re import HTML_OPEN_CLOSE_TAG_STR
+from ..common.html_re import HTML_OPEN_CLOSE_TAG_STR, whitespace
 from .state_block import StateBlock
 
 LOGGER = logging.getLogger(__name__)
@@ -14,7 +14,10 @@ LOGGER = logging.getLogger(__name__)
 # last argument defines whether it can terminate a paragraph or not
 HTML_SEQUENCES: list[tuple[re.Pattern[str], re.Pattern[str], bool]] = [
     (
-        re.compile(r"^<(?a:(script|pre|style|textarea))(?=(\s|>|$))", re.IGNORECASE),
+        re.compile(
+            "^<(?a:(script|pre|style|textarea))(?=(" + whitespace + "|>|$))",
+            re.IGNORECASE,
+        ),
         re.compile(r"<\/(?a:(script|pre|style|textarea))>", re.IGNORECASE),
         True,
     ),
@@ -24,12 +27,13 @@ HTML_SEQUENCES: list[tuple[re.Pattern[str], re.Pattern[str], bool]] = [
     (re.compile(r"^<!\[CDATA\["), re.compile(r"\]\]>"), True),
     (
         re.compile(
-            "^</?(?a:(" + "|".join(block_names) + "))(?=(\\s|/?>|$))", re.IGNORECASE
+            "^</?(?a:(" + "|".join(block_names) + "))(?=(" + whitespace + "|/?>|$))",
+            re.IGNORECASE,
         ),
         re.compile(r"^$"),
         True,
     ),
-    (re.compile(HTML_OPEN_CLOSE_TAG_STR + "\\s*$"), re.compile(r"^$"), False),
+    (re.compile(HTML_OPEN_CLOSE_TAG_STR + whitespace + "*$"), re.compile(r"^$"), False),
 ]
 
 
