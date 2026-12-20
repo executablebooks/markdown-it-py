@@ -401,3 +401,14 @@ def test_tree_to_tokens_custom_root_type_pair() -> None:
             Token("root_close", "div", -1),
         ]
     )
+
+
+def test_children_setter_full_move():
+    source = SyntaxTreeNode(MarkdownIt().parse("a\n\nb"))
+    target = SyntaxTreeNode(MarkdownIt().parse("x"))
+    a, b = source.children
+    target.children = [a]
+    source.children = [b]
+    assert a.parent is target
+    assert source.children == [b]
+    assert target.children == [a]
