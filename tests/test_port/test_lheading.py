@@ -12,7 +12,7 @@ from markdown_it.rules_block.state_block import StateBlock
         ("- foo\n  bar", "list"),
     ],
 )
-def test_lheading_restores_parent_type_when_unmatched(src: str, expected: str) -> None:
+def test_lheading_restores_parent_type_when_unmatched(src, expected):
     """When lheading fails to match, state.parentType must return to oldParentType."""
     observed: list[str] = []
 
