@@ -98,6 +98,26 @@ def test_main_redirected_input(source, expected, monkeypatch, capsys):
     assert capsys.readouterr().out == expected
 
 
+@pytest.mark.parametrize("args", [[], ["--stdin"]])
+@pytest.mark.parametrize("missing", [True, False])
+def test_main_unavailable_stdin(args, missing, monkeypatch, capsys):
+    stream = io.StringIO()
+    stream.close()
+    monkeypatch.setattr(sys, "stdin", None if missing else stream)
+    assert parse.main(args) == 1
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert captured.err == "Standard input is closed.\n"
+
+
+def test_main_file_without_stdin(tmp_path, monkeypatch, capsys):
+    path = tmp_path / "input.md"
+    path.write_text("# Title")
+    monkeypatch.setattr(sys, "stdin", None)
+    assert parse.main([str(path)]) == 0
+    assert capsys.readouterr().out == "<h1>Title</h1>\n"
+
+
 def test_parse_output():
     with tempfile.TemporaryDirectory() as tempdir:
         path = pathlib.Path(tempdir).joinpath("test.md")
