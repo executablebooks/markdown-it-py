@@ -133,6 +133,9 @@ Batch:
 
 ```
 
+Without filenames, `markdown-it` reads piped or redirected input once and exits.
+Use `--stdin` to do the same when typing at a terminal.
+
 In interactive mode, end each input with Ctrl-D,
 or on Windows with Ctrl-Z then Enter (the prompt names the keys for your platform).
 
