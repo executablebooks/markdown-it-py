@@ -68,6 +68,31 @@ A double tilde inside a single pair stays literal
 <p><s>x~~y</s></p>
 .
 
+Mismatched widths can consume a delimiter without producing strikethrough
+.
+~~use ~5 items~~
+.
+<p>~~use ~5 items~~</p>
+.
+
+.
+~foo~~ bar~
+.
+<p>~foo~~ bar~</p>
+.
+
+.
+~~foo~ bar~~
+.
+<p>~~foo~ bar~~</p>
+.
+
+.
+~a ~~b~
+.
+<p>~a ~~b~</p>
+.
+
 Single tilde with spaces (no match - flanking rules)
 .
 foo ~ bar ~ baz
