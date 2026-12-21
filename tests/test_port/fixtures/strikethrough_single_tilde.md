@@ -54,6 +54,45 @@ Nested double inside single
 <p><s>foo <s>bar</s> baz</s></p>
 .
 
+A single tilde inside a Git revision does not consume a double opener
+.
+~~HEAD~1~~
+.
+<p><s>HEAD~1</s></p>
+.
+
+A double tilde inside a single pair stays literal
+.
+~x~~y~
+.
+<p><s>x~~y</s></p>
+.
+
+Mismatched widths can consume a delimiter without producing strikethrough
+.
+~~use ~5 items~~
+.
+<p>~~use ~5 items~~</p>
+.
+
+.
+~foo~~ bar~
+.
+<p>~foo~~ bar~</p>
+.
+
+.
+~~foo~ bar~~
+.
+<p>~~foo~ bar~~</p>
+.
+
+.
+~a ~~b~
+.
+<p>~a ~~b~</p>
+.
+
 Single tilde with spaces (no match - flanking rules)
 .
 foo ~ bar ~ baz

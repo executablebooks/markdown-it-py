@@ -1,5 +1,9 @@
 # Change Log
 
+## Unreleased
+
+* 🐛 Keep strikethrough around text such as `~~HEAD~1~~` when single tildes are enabled.
+
 ## 4.4.0 - 2026-12-16
 
 This release fixes several parsing paths where crafted input took exponential or quadratic time (security),

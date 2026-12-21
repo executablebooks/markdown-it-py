@@ -43,7 +43,7 @@ def tokenize(state: StateInline, silent: bool) -> bool:
         state.delimiters.append(
             Delimiter(
                 marker=ord(ch),
-                length=0,  # disable "rule of 3" length checks
+                length=length,  # Apply the rule of 3 as in cmark-gfm.
                 token=len(state.tokens) - 1,
                 end=-1,
                 open=scanned.can_open,
