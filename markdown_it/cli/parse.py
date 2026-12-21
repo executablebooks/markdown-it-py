@@ -32,7 +32,7 @@ def main(args: Sequence[str] | None = None) -> int:
     if namespace.filenames:
         _use_utf8(sys.stdout)
         convert(namespace.filenames, md)
-    elif namespace.stdin:
+    elif namespace.stdin or not sys.stdin.isatty():
         # Read standard input like a file: UTF-8, ignoring undecodable bytes.
         _use_utf8(sys.stdin, errors="ignore")
         _use_utf8(sys.stdout)

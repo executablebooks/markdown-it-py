@@ -80,10 +80,22 @@ def test_interactive():
     patched.assert_called()
 
 
-def test_main_no_args_is_interactive():
+def test_main_no_args_is_interactive(monkeypatch):
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
     with patch("markdown_it.cli.parse.interactive") as mock_interactive:
         assert parse.main([]) == 0
     mock_interactive.assert_called_once()
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"), [("", ""), ("# title", "<h1>title</h1>\n")]
+)
+def test_main_redirected_input(source, expected, monkeypatch, capsys):
+    """Render piped input once without prompting at EOF."""
+    monkeypatch.setattr(sys, "stdin", io.StringIO(source))
+    with patch("builtins.input", side_effect=AssertionError("unexpected prompt")):
+        assert parse.main([]) == 0
+    assert capsys.readouterr().out == expected
 
 
 def test_parse_output():
@@ -96,8 +108,9 @@ def test_parse_output():
         assert string_io.getvalue() == "<h1>a b c</h1>\n"
 
 
-def test_stdin():
+def test_stdin(monkeypatch):
     with patch("sys.stdin", io.StringIO("# a b c")):
+        monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
         string_io = io.StringIO()
         with redirect_stdout(string_io):
             assert parse.main(["--stdin"]) == 0
@@ -256,6 +269,7 @@ def test_tables(route, enable_tables, tmp_path, capsys, monkeypatch):
         with patch("sys.stdin", io.StringIO(source)):
             assert parse.main([*args, "--stdin"]) == 0
     else:
+        monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
         inputs = [*source.splitlines(), EOFError] * 2 + [KeyboardInterrupt]
         with patch("builtins.input", side_effect=inputs):
             assert parse.main(args) == 0
