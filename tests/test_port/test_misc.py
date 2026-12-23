@@ -114,6 +114,12 @@ def test_indented_task_marker_with_code_disabled():
     assert item.meta["checked"] is True
 
 
+def test_indented_setext_underline_with_code_disabled():
+    """An underline indented by 4 spaces does not end a reference definition."""
+    md = MarkdownIt("commonmark").disable("code")
+    assert md.render("[r]:\n    ===\n\n[r]\n") == '<p><a href="===">r</a></p>\n'
+
+
 @pytest.mark.parametrize(
     ("src", "pos_max"),
     [

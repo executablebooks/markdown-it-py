@@ -1,5 +1,11 @@
 # Change Log
 
+## Unreleased
+
+### 🐛 Fixed
+
+* Fix a `[label]:` line over a setext underline (`===` or `--`) being dropped or read as a link reference definition: it is now a heading, as in markdown-it 15.2.0.
+
 ## 4.4.0 - 2026-12-16
 
 This release fixes several parsing paths where crafted input took exponential or quadratic time (security),
