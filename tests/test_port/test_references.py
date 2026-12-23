@@ -84,7 +84,7 @@ def test_reference_title_continued_on_next_line_requires_whitespace() -> None:
 @pytest.mark.parametrize(
     "src", ["[a]: /u\n\n# H\n", "p\n\n[a]: /u\n\nq\n"], ids=["heading", "paragraphs"]
 )
-def test_inline_definitions_render_nothing(src: str) -> None:
+def test_inline_definitions_render_nothing(src):
     md = MarkdownIt(options_update={"inline_definitions": True})
     assert md.render(src) == MarkdownIt().render(src)
 
@@ -97,7 +97,7 @@ def test_inline_definitions_render_nothing(src: str) -> None:
     ],
     ids=["quote", "list"],
 )
-def test_inline_definitions_render_in_container(src: str, expected: str) -> None:
+def test_inline_definitions_render_in_container(src, expected):
     md = MarkdownIt(options_update={"inline_definitions": True})
     assert md.render(src) == expected
 
