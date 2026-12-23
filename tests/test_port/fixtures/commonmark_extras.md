@@ -872,6 +872,43 @@ b
 </blockquote>
 .
 
+An opening parenthesis at the end of a paragraph allows shortcut references, markdown-it #1226.
+.
+[foo](
+
+![foo](
+
+[foo]: /url
+.
+<p><a href="/url">foo</a>(</p>
+<p><img src="/url" alt="foo" />(</p>
+.
+
+After a failed inline parse, a later label belongs to a separate reference, markdown-it #1226.
+.
+[foo](<[bar]
+
+![foo](<[bar]
+
+[foo]: /url1
+[bar]: /url2
+.
+<p><a href="/url1">foo</a>(&lt;<a href="/url2">bar</a></p>
+<p><img src="/url1" alt="foo" />(&lt;<a href="/url2">bar</a></p>
+.
+
+Nested brackets in the second label allow a shortcut reference, markdown-it #1226.
+.
+[foo][bar [baz]]
+
+![foo][bar [baz]]
+
+[foo]: /url
+.
+<p><a href="/url">foo</a>[bar [baz]]</p>
+<p><img src="/url" alt="foo" />[bar [baz]]</p>
+.
+
 HTML block type 4 (declaration) starts with `<!` plus any ASCII letter, not only uppercase (CommonMark 4.6, start condition 4). A lowercase declaration must interrupt a paragraph.
 .
 foo
