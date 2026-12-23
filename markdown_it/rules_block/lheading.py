@@ -7,8 +7,33 @@ from .state_block import StateBlock
 LOGGER = logging.getLogger(__name__)
 
 
+def getSetextMarker(state: StateBlock, line: int) -> str:
+    """Return "=" or "-" for a setext heading underline, else ""."""
+    if state.sCount[line] < state.blkIndent:
+        return ""
+
+    pos = state.bMarks[line] + state.tShift[line]
+    maximum = state.eMarks[line]
+    if pos >= maximum:
+        return ""
+
+    marker = state.src[pos]
+    if marker not in ("-", "="):
+        return ""
+
+    pos = state.skipSpaces(state.skipCharsStr(pos, marker))
+    return marker if pos >= maximum else ""
+
+
 def lheading(state: StateBlock, startLine: int, endLine: int, silent: bool) -> bool:
     LOGGER.debug("entering lheading: %s, %s, %s, %s", state, startLine, endLine, silent)
+
+    # A setext underline can interrupt a multi-line reference definition.
+    if silent:
+        # Same limit as in the loop below, also without the code rule.
+        if state.sCount[startLine] - state.blkIndent > 3:
+            return False
+        return getSetextMarker(state, startLine) != ""
 
     level = None
     nextLine = startLine + 1
@@ -30,21 +55,10 @@ def lheading(state: StateBlock, startLine: int, endLine: int, silent: bool) -> b
             continue
 
         # Check for underline in setext header
-        if state.sCount[nextLine] >= state.blkIndent:
-            pos = state.bMarks[nextLine] + state.tShift[nextLine]
-            maximum = state.eMarks[nextLine]
-
-            if pos < maximum:
-                marker = state.src[pos]
-
-                if marker in ("-", "="):
-                    pos = state.skipCharsStr(pos, marker)
-                    pos = state.skipSpaces(pos)
-
-                    # /* = */
-                    if pos >= maximum:
-                        level = 1 if marker == "=" else 2
-                        break
+        marker = getSetextMarker(state, nextLine)
+        if marker:
+            level = 1 if marker == "=" else 2
+            break
 
         # quirk for blockquotes, this line should already be checked by that rule
         if state.sCount[nextLine] < 0:

@@ -40,7 +40,7 @@ _rules: list[tuple[str, RuleFuncBlockType, list[str]]] = [
     ("reference", rules_block.reference, []),
     ("html_block", rules_block.html_block, ["paragraph", "reference", "blockquote"]),
     ("heading", rules_block.heading, ["paragraph", "reference", "blockquote"]),
-    ("lheading", rules_block.lheading, []),
+    ("lheading", rules_block.lheading, ["reference"]),
     ("paragraph", rules_block.paragraph, []),
 ]
 

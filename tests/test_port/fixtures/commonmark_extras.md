@@ -890,3 +890,84 @@ b
 <p>a\<br />
 b</p>
 .
+
+"[label]:" over "===" is a setext heading (markdown-it 15.2.0)
+.
+[TODO]:
+===
+.
+<h1>[TODO]:</h1>
+.
+
+"[label]:" over "=" is a heading and no reference (markdown-it 15.2.0)
+.
+[r]:
+=
+
+[r]
+.
+<h1>[r]:</h1>
+<p>[r]</p>
+.
+
+"[label]:" over "--" is a heading and no reference (markdown-it 15.2.0)
+.
+[r]:
+--
+
+[r]
+.
+<h2>[r]:</h2>
+<p>[r]</p>
+.
+
+A setext underline splits a definition title (markdown-it 15.2.0)
+.
+[foo]: /url "a
+===
+b"
+
+[foo]
+.
+<h1>[foo]: /url &quot;a</h1>
+<p>b&quot;</p>
+<p>[foo]</p>
+.
+
+A setext underline splits a definition label (markdown-it 15.2.0)
+.
+[foo
+===
+bar]: /url
+.
+<h1>[foo</h1>
+<p>bar]: /url</p>
+.
+
+A setext underline after a complete reference definition is paragraph text
+.
+[foo]: /url
+===
+[foo]
+.
+<p>===
+<a href="/url">foo</a></p>
+.
+
+An indented underline is a reference destination
+.
+[r]:
+    ===
+
+[r]
+.
+<p><a href="===">r</a></p>
+.
+
+A lazy line is not a setext underline
+.
+> [r]:
+===
+.
+<blockquote></blockquote>
+.
