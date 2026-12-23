@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from ..common.utils import isStrSpace, normalizeReference
+from ..rules_block.reference import MAX_LABEL_LENGTH
 from ..token import Token
 from .state_inline import StateInline
 
@@ -9,8 +10,10 @@ from .state_inline import StateInline
 def image(state: StateInline, silent: bool) -> bool:
     label = None
     href = ""
+    title = ""
     oldPos = state.pos
     max = state.posMax
+    parseReference = True
 
     if state.src[state.pos] != "!":
         return False
@@ -41,9 +44,6 @@ def image(state: StateInline, silent: bool) -> bool:
                 break
             pos += 1
 
-        if pos >= max:
-            return False
-
         # [link](  <href>  "title"  )
         #          ^^^^^^ parsing link destination
         start = pos
@@ -55,56 +55,59 @@ def image(state: StateInline, silent: bool) -> bool:
             else:
                 href = ""
 
-        # [link](  <href>  "title"  )
-        #                ^^ skipping these spaces
-        start = pos
-        while pos < max:
-            ch = state.src[pos]
-            if not isStrSpace(ch) and ch != "\n":
-                break
-            pos += 1
-
-        # [link](  <href>  "title"  )
-        #                  ^^^^^^^ parsing link title
-        res = state.md.helpers.parseLinkTitle(state.src, pos, state.posMax, None)
-        if pos < max and start != pos and res.ok:
-            title = res.str
-            pos = res.pos
-
             # [link](  <href>  "title"  )
-            #                         ^^ skipping these spaces
+            #                ^^ skipping these spaces
+            start = pos
             while pos < max:
                 ch = state.src[pos]
                 if not isStrSpace(ch) and ch != "\n":
                     break
                 pos += 1
+
+            # [link](  <href>  "title"  )
+            #                  ^^^^^^^ parsing link title
+            res = state.md.helpers.parseLinkTitle(state.src, pos, state.posMax)
+            if pos < max and start != pos and res.ok:
+                title = res.str
+                pos = res.pos
+
+                # [link](  <href>  "title"  )
+                #                         ^^ skipping these spaces
+                while pos < max:
+                    ch = state.src[pos]
+                    if not isStrSpace(ch) and ch != "\n":
+                        break
+                    pos += 1
+
+        if pos < max and state.src[pos] == ")":
+            pos += 1
+            parseReference = False
         else:
-            title = ""
+            # Retry as a reference without consuming anything after the label.
+            pos = labelEnd + 1
 
-        if pos >= max or state.src[pos] != ")":
-            state.pos = oldPos
-            return False
-
-        pos += 1
-
-    else:
+    if parseReference:
         #
         # Link reference
         #
         if "references" not in state.env:
             return False
 
-        # /* [ */
         if pos < max and state.src[pos] == "[":
-            start = pos + 1
-            pos = state.md.helpers.parseLinkLabel(state, pos)
-            if pos >= 0:
-                label = state.src[start:pos]
-                pos += 1
-            else:
-                pos = labelEnd + 1
-        else:
-            pos = labelEnd + 1
+            # Scan up to 999 Unicode code points plus the closing bracket.
+            escaped = False
+            for end in range(pos + 1, min(max, pos + MAX_LABEL_LENGTH + 2)):
+                ch = state.src[end]
+                if escaped:
+                    escaped = False
+                elif ch == "[":
+                    break
+                elif ch == "]":
+                    label = state.src[pos + 1 : end]
+                    pos = end + 1
+                    break
+                else:
+                    escaped = ch == "\\"
 
         # covers label == '' and label == undefined
         # (collapsed reference link and shortcut reference link respectively)

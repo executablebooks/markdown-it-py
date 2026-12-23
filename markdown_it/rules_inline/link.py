@@ -1,6 +1,7 @@
 # Process [link](<to> "stuff")
 
 from ..common.utils import isStrSpace, normalizeReference
+from ..rules_block.reference import MAX_LABEL_LENGTH
 from .state_inline import StateInline
 
 
@@ -30,9 +31,6 @@ def link(state: StateInline, silent: bool) -> bool:
         # Inline link
         #
 
-        # might have found a valid shortcut link, disable reference parsing
-        parseReference = False
-
         # [link](  <href>  "title"  )
         #        ^^ skipping these spaces
         pos += 1
@@ -41,9 +39,6 @@ def link(state: StateInline, silent: bool) -> bool:
             if not isStrSpace(ch) and ch != "\n":
                 break
             pos += 1
-
-        if pos >= maximum:
-            return False
 
         # [link](  <href>  "title"  )
         #          ^^^^^^ parsing link destination
@@ -80,11 +75,12 @@ def link(state: StateInline, silent: bool) -> bool:
                         break
                     pos += 1
 
-        if pos >= maximum or state.src[pos] != ")":
-            # parsing a valid shortcut link failed, fallback to reference
-            parseReference = True
-
-        pos += 1
+        if pos < maximum and state.src[pos] == ")":
+            pos += 1
+            parseReference = False
+        else:
+            # Retry as a reference without consuming anything after the label.
+            pos = labelEnd + 1
 
     if parseReference:
         #
@@ -94,16 +90,20 @@ def link(state: StateInline, silent: bool) -> bool:
             return False
 
         if pos < maximum and state.src[pos] == "[":
-            start = pos + 1
-            pos = state.md.helpers.parseLinkLabel(state, pos)
-            if pos >= 0:
-                label = state.src[start:pos]
-                pos += 1
-            else:
-                pos = labelEnd + 1
-
-        else:
-            pos = labelEnd + 1
+            # Scan up to 999 Unicode code points plus the closing bracket.
+            escaped = False
+            for end in range(pos + 1, min(maximum, pos + MAX_LABEL_LENGTH + 2)):
+                ch = state.src[end]
+                if escaped:
+                    escaped = False
+                elif ch == "[":
+                    break
+                elif ch == "]":
+                    label = state.src[pos + 1 : end]
+                    pos = end + 1
+                    break
+                else:
+                    escaped = ch == "\\"
 
         # covers label == '' and label == undefined
         # (collapsed reference link and shortcut reference link respectively)

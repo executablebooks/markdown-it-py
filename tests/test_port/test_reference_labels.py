@@ -104,3 +104,15 @@ def test_reference_label_limit_upstream():
     env: EnvType = {}
     md.parse(f"[{'a' * 999}]: /url\n\n[{'b' * 1000}]: /url", env)
     assert list(env["references"]) == ["A" * 999]
+
+
+def test_second_label_blocks_shortcut_reference_up_to_limit():
+    """A longer second label is not a label, so the first one is a shortcut."""
+    md = MarkdownIt()
+    valid = "😀" * 999
+    too_long = "a" * 1000
+    assert md.render(f"[foo][{valid}]\n\n[foo]: /url") == f"<p>[foo][{valid}]</p>\n"
+    assert (
+        md.render(f"![foo][{too_long}]\n\n[foo]: /url")
+        == f'<p><img src="/url" alt="foo" />[{too_long}]</p>\n'
+    )
