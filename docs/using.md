@@ -258,7 +258,6 @@ The `smartquotes` and `replacements` components are intended to improve typograp
 - ``(c)``, ``(C)`` → ©
 - ``(tm)``, ``(TM)`` → ™
 - ``(r)``, ``(R)`` → ®
-- ``(p)``, ``(P)`` → §
 - ``+-`` → ±
 - ``...`` → …
 - ``?....`` → ?..
