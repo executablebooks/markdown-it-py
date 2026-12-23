@@ -1,5 +1,11 @@
 # Change Log
 
+## Unreleased
+
+### 🐛 Fixed
+
+* Stop writing `< />` for each link reference definition when `inline_definitions` is enabled.
+
 ## 4.4.0 - 2026-12-16
 
 This release fixes several parsing paths where crafted input took exponential or quadratic time (security),

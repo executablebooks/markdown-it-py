@@ -259,6 +259,12 @@ class RendererHTML(RendererProtocol):
             + "</code>"
         )
 
+    def definition(
+        self, tokens: Sequence[Token], idx: int, options: OptionsDict, env: EnvType
+    ) -> str:
+        """Render nothing for a link reference definition."""
+        return ""
+
     def code_block(
         self,
         tokens: Sequence[Token],
