@@ -1,5 +1,11 @@
 # Change Log
 
+## Unreleased
+
+### 🔧 Maintenance
+
+* 🧪 Add unit tests for the `OptionsDict` attribute/mapping accessors and for `Ruler.at()`/`before()`/`after()` raising `KeyError` for unknown rule names
+
 ## 4.4.0 - 2026-12-16
 
 This release fixes several parsing paths where crafted input took exponential or quadratic time (security),
