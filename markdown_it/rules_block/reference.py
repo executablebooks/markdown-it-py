@@ -18,7 +18,7 @@ def reference(state: StateBlock, startLine: int, _endLine: int, silent: bool) ->
     maximum = state.eMarks[startLine]
     nextLine = startLine + 1
 
-    if state.is_code_block(startLine):
+    if state.is_code_block(startLine) and (silent or not state.afterReference):
         return False
 
     if state.src[pos] != "[":

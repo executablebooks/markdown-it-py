@@ -973,3 +973,20 @@ def test_preset_rule_list_without_a_ruler_is_ignored() -> None:
 
         assert md.get_active_rules() == expected
         assert md.render("*a*") == "<p><em>a</em></p>\n"
+
+
+def test_indented_line_after_reference_with_code_disabled() -> None:
+    md = MarkdownIt("commonmark").disable("code")
+    assert md.render("[r]: /u\n    # h\n") == "<p># h</p>\n"
+
+
+def test_container_rule_after_reference_parses_its_own_blocks() -> None:
+    def box(state, startLine, endLine, silent):
+        if not state.src.startswith(":::", state.bMarks[startLine]):
+            return False
+        state.md.block.tokenize(state, startLine + 1, endLine)
+        return True
+
+    md = MarkdownIt("commonmark")
+    md.block.ruler.before("paragraph", "box", box)
+    assert md.render("[r]: /u\n:::\n2. x\n") == '<ol start="2">\n<li>x</li>\n</ol>\n'

@@ -63,12 +63,31 @@ class ParserBlock:
         line = startLine
         maxNesting = state.md.options.maxNesting
         hasEmptyLines = False
+        state.afterReference = False
 
         while line < endLine:
             state.line = line = state.skipEmptyLines(line)
             if line >= endLine:
                 break
-            if state.sCount[line] < state.blkIndent:
+
+            # A link reference definition like "[id]: /url" leaves the paragraph
+            # open. Close it if the current line can interrupt a paragraph.
+            # Lazy lines of a block quote (negative indent) and lines indented
+            # by 4+ spaces always continue it.
+            if (
+                state.afterReference
+                and state.sCount[line] >= 0
+                and state.sCount[line] - state.blkIndent < 4
+            ):
+                oldParentType = state.parentType
+                state.parentType = "paragraph"
+                for rule in self.ruler.getRules("paragraph"):
+                    if rule(state, line, endLine, True):
+                        state.afterReference = False
+                        break
+                state.parentType = oldParentType
+
+            if state.sCount[line] < state.blkIndent and not state.afterReference:
                 # Termination condition for nested calls.
                 # Nested calls currently used for blockquotes & lists
                 break
@@ -89,6 +108,11 @@ class ParserBlock:
                 if ok:
                     if state.line <= line:
                         raise RuntimeError("block rule didn't increment state.line")
+                    state.afterReference = (
+                        rule is rules_block.reference
+                        and state.line < endLine
+                        and not state.isEmpty(state.line)
+                    )
                     break
 
             # this can only happen if user disables paragraph rule

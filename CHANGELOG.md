@@ -1,5 +1,11 @@
 # Change Log
 
+## Unreleased
+
+### 🐛 Fixed
+
+* 🐛 Keep the paragraph open after a link reference definition, porting markdown-it 15.2.0 (markdown-it/markdown-it#1228): the next line now stays in the same block quote or list item, and an indented line, an ordered list that does not start at 1 or a lone inline tag is paragraph text there, not a new block. Block rules can read the new `StateBlock.afterReference` flag.
+
 ## 4.4.0 - 2026-12-16
 
 This release fixes several parsing paths where crafted input took exponential or quadratic time (security),
