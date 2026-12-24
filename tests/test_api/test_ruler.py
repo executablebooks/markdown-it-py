@@ -4,8 +4,9 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from markdown_it.ruler import Ruler
 import pytest
+
+from markdown_it.ruler import Ruler
 
 RuleFn = Callable[[], bool]
 
