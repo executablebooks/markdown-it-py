@@ -52,6 +52,15 @@ def test_inline_definitions(data_regression):
     data_regression.check([token.as_dict() for token in tokens])
 
 
+def test_inline_definitions_are_not_rendered() -> None:
+    """The metadata-only definition token must not produce an HTML tag."""
+    md = MarkdownIt("commonmark", {"inline_definitions": True})
+    src = '[a]: /url "title"\n\n# Heading\n'
+    tokens = md.parse(src)
+    assert tokens[0].type == "definition"
+    assert md.render(src) == "<h1>Heading</h1>\n"
+
+
 def test_multiline_reference_title_requires_whitespace() -> None:
     """A title glued to its destination leaves both lines in the paragraph."""
     md = MarkdownIt()

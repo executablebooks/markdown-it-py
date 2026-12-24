@@ -1,5 +1,11 @@
 # Change Log
 
+## Unreleased
+
+### 🐛 Fixed
+
+* 🐛 Do not render the metadata-only `definition` token as `< />` when `inline_definitions` is enabled, in [#538](https://github.com/executablebooks/markdown-it-py/issues/538)
+
 ## 4.4.0 - 2026-12-16
 
 This release fixes several parsing paths where crafted input took exponential or quadratic time (security),

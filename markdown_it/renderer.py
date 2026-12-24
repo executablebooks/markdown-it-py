@@ -331,6 +331,17 @@ class RendererHTML(RendererProtocol):
             + "</code></pre>\n"
         )
 
+    def definition(
+        self,
+        tokens: Sequence[Token],
+        idx: int,
+        options: OptionsDict,
+        env: EnvType,
+    ) -> str:
+        # ``inline_definitions`` emits these tokens for tooling that needs the
+        # parsed metadata; they have no HTML representation of their own.
+        return ""
+
     def image(
         self,
         tokens: Sequence[Token],
