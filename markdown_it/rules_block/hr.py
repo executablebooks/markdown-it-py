@@ -14,6 +14,9 @@ LOGGER = logging.getLogger(__name__)
 def hr(state: StateBlock, startLine: int, endLine: int, silent: bool) -> bool:
     LOGGER.debug("entering hr: %s, %s, %s, %s", state, startLine, endLine, silent)
 
+    if state.afterReference and not silent:
+        return False
+
     pos = state.bMarks[startLine] + state.tShift[startLine]
     maximum = state.eMarks[startLine]
 

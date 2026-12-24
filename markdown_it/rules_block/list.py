@@ -101,6 +101,9 @@ def markTightParagraphs(state: StateBlock, idx: int) -> None:
 def list_block(state: StateBlock, startLine: int, endLine: int, silent: bool) -> bool:
     LOGGER.debug("entering list: %s, %s, %s, %s", state, startLine, endLine, silent)
 
+    if state.afterReference and not silent:
+        return False
+
     isTerminatingParagraph = False
     tight = True
 

@@ -894,3 +894,15 @@ a | b
 1 | 2</li>
 </ul>
 .
+
+A lazy line cannot start a table after a reference definition
+.
+> [r]: /u
+    a|b
+> -|-
+.
+<blockquote>
+<p>a|b
+-|-</p>
+</blockquote>
+.

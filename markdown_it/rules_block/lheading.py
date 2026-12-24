@@ -15,7 +15,7 @@ def lheading(state: StateBlock, startLine: int, endLine: int, silent: bool) -> b
     ruler = state.md.block.ruler
     terminatorRules = ruler.getRules("paragraph")
 
-    if state.is_code_block(startLine):
+    if state.is_code_block(startLine) and not state.afterReference:
         return False
 
     oldParentType = state.parentType

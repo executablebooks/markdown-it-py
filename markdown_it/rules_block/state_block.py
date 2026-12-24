@@ -55,6 +55,11 @@ class StateBlock(StateBase):
         self.ddIndent = -1  # indent of the current dd block (-1 if there isn't any)
         self.listIndent = -1  # indent of the current list block (-1 if there isn't any)
 
+        # The current line may continue a paragraph after a link reference
+        # definition. A block rule can return False when
+        # `state.afterReference and not silent`, to leave the line to the paragraph.
+        self.afterReference = False
+
         # can be 'blockquote', 'list', 'root', 'paragraph' or 'reference'
         # used in lists to determine if they interrupt a paragraph
         self.parentType = "root"

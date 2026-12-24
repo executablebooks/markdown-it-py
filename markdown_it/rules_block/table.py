@@ -57,6 +57,9 @@ def escapedSplit(string: str) -> list[str]:
 
 
 def table(state: StateBlock, startLine: int, endLine: int, silent: bool) -> bool:
+    if state.afterReference and not silent:
+        return False
+
     tbodyLines = None
 
     # should have at least two lines

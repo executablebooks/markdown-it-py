@@ -507,8 +507,111 @@ test
 > [foo]: bar
 [foo]
 .
-<blockquote></blockquote>
+<blockquote>
 <p><a href="bar">foo</a></p>
+</blockquote>
+.
+
+Indented text after a reference definition continues the paragraph, not after a blank line (CommonMark 4.7)
+.
+[r]: /u
+    indented
+
+[s]: /v
+
+    code
+.
+<p>indented</p>
+<pre><code>code
+</code></pre>
+.
+
+A lazy line after a quoted reference definition stays in the block quote
+.
+> [r]: /u
+lazy
+
+[r]
+.
+<blockquote>
+<p>lazy</p>
+</blockquote>
+<p><a href="/u">r</a></p>
+.
+
+A lazy line after a reference definition stays in the list item
+.
+- [r]: /u
+lazy
+- next
+.
+<ul>
+<li>lazy</li>
+<li>next</li>
+</ul>
+.
+
+An ordered list that does not start at 1 cannot interrupt a reference definition
+.
+[r]: /u
+2. x
+.
+<p>2. x</p>
+.
+
+A complete inline tag cannot interrupt a reference definition (HTML block type 7)
+.
+[r]: /u
+<span>
+.
+<p><span></p>
+.
+
+Indented lazy lines after a quoted reference definition are paragraph text
+.
+> [r]: /u
+    # h
+
+> [r]: /u
+    ***
+
+> [r]: /u
+    ```
+
+> [r]: /u
+    <div>
+
+> [r]: /u
+    - x
+.
+<blockquote>
+<p># h</p>
+</blockquote>
+<blockquote>
+<p>***</p>
+</blockquote>
+<blockquote>
+<p>```</p>
+</blockquote>
+<blockquote>
+<p><div></p>
+</blockquote>
+<blockquote>
+<p>- x</p>
+</blockquote>
+.
+
+A reference definition and a setext heading may follow with indentation
+.
+[r]: /u
+    [s]: /v
+    text
+===
+
+[r] [s]
+.
+<h1>text</h1>
+<p><a href="/u">r</a> <a href="/v">s</a></p>
 .
 
 Coverage. Tabs in blockquotes.

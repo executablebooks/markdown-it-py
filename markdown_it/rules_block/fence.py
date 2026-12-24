@@ -53,6 +53,9 @@ def make_fence_rule(
         pos = state.bMarks[startLine] + state.tShift[startLine]
         maximum = state.eMarks[startLine]
 
+        if state.afterReference and not silent:
+            return False
+
         if state.is_code_block(startLine):
             return False
 
