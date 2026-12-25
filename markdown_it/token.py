@@ -182,8 +182,11 @@ class Token:
 
     @classmethod
     def from_dict(cls, dct: MutableMapping[str, Any]) -> Token:
-        """Convert a dict to a Token."""
-        token = cls(**dct)
-        if token.children:
-            token.children = [cls.from_dict(c) for c in token.children]  # type: ignore[arg-type]
-        return token
+        """Convert a dict to a Token, preserving children already stored as Tokens."""
+        if children := dct.get("children"):
+            dct = dict(dct)
+            dct["children"] = [
+                child if isinstance(child, Token) else cls.from_dict(child)
+                for child in children
+            ]
+        return cls(**dct)

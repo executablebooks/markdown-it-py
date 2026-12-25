@@ -41,6 +41,12 @@ def test_serialization():
     assert token == Token.from_dict(token.as_dict())
 
 
+def test_serialization_without_converting_children() -> None:
+    """Round-trip a token while keeping its existing child tokens."""
+    token = Token("name", "tag", 0, children=[Token("other", "tag2", 0)])
+    assert token == Token.from_dict(token.as_dict(children=False))
+
+
 @pytest.mark.parametrize(
     "source,token_type,expected",
     [
