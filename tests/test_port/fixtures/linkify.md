@@ -69,6 +69,26 @@ https://example.com/foo[123](456)bar
 .
 
 
+text before a link must not affect bracket matching in its label
+.
+[http://a/[x](u)](v)
+see [http://a/[x](u)](v)
+.
+<p>[<a href="http://a/%5Bx%5D(u)">http://a/[x](u)</a>](v)
+see [<a href="http://a/%5Bx%5D(u)">http://a/[x](u)</a>](v)</p>
+.
+
+
+text before an image must not affect bracket matching in its description
+.
+![[http://a/[x](u)](v)](i)
+see ![[http://a/[x](u)](v)](i)
+.
+<p><img src="i" alt="[http://a/[x](u)](v)" />
+see <img src="i" alt="[http://a/[x](u)](v)" /></p>
+.
+
+
 escapes not allowed at the start
 .
 \https://example.com
