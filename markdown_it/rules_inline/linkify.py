@@ -27,6 +27,12 @@ def isSchemeChar(ch: str) -> bool:
 
 def linkify(state: StateInline, silent: bool) -> bool:
     """Rule for identifying plain-text links."""
+    # skipToken() leaves `pending` unchanged. Using its length to find the scheme
+    # would let text before a label decide which brackets we skip inside it.
+    # Emphasis also skips silent mode, so we still consume URLs before emphasis
+    # during tokenization.
+    if silent:
+        return False
     if not state.md.options.linkify:
         return False
     if state.linkLevel > 0:
@@ -72,7 +78,7 @@ def linkify(state: StateInline, silent: bool) -> bool:
     ):
         return False
 
-    if not (link := state.md.linkify.match_at_start(state.src[protoStart:])):
+    if not (link := state.md.linkify.match_at_start(state.src[protoStart:maximum])):
         return False
     url: str = link.url
 
@@ -88,20 +94,19 @@ def linkify(state: StateInline, silent: bool) -> bool:
     if not state.md.validateLink(full_url):
         return False
 
-    if not silent:
-        state.pending = state.pending[:-protoLength]
+    state.pending = state.pending[:-protoLength]
 
-        token = state.push("link_open", "a", 1)
-        token.attrs = {"href": full_url}
-        token.markup = "linkify"
-        token.info = "auto"
+    token = state.push("link_open", "a", 1)
+    token.attrs = {"href": full_url}
+    token.markup = "linkify"
+    token.info = "auto"
 
-        token = state.push("text", "", 0)
-        token.content = state.md.normalizeLinkText(url)
+    token = state.push("text", "", 0)
+    token.content = state.md.normalizeLinkText(url)
 
-        token = state.push("link_close", "a", -1)
-        token.markup = "linkify"
-        token.info = "auto"
+    token = state.push("link_close", "a", -1)
+    token.markup = "linkify"
+    token.info = "auto"
 
     state.pos += len(url) - protoLength
     return True

@@ -6,6 +6,8 @@ import time
 import pytest
 
 from markdown_it import MarkdownIt
+from markdown_it.rules_inline import StateInline
+from markdown_it.rules_inline.linkify import linkify
 
 pytest.importorskip("linkify_it")
 
@@ -44,9 +46,8 @@ def test_token_levels():
         ("a" * 50 + "://a.com", "a" * 50 + "://a.com"),
         # the scheme may not reach back past the start of the pending text
         ("`c`http://a.com", '<code>c</code><a href="http://a.com">http://a.com</a>'),
-        # the scheme is read from the source, not from a stale pending text:
-        # the label lookahead must skip the whole URL, so the label ends at the
-        # last `]`
+        # text before a link label does not change where the label ends: the
+        # brackets alone decide, so the label ends at the last `]`
         ("abcde[http://x.com/[a]](u)", 'abcde<a href="u">http://x.com/[a]</a>'),
     ],
 )
@@ -142,16 +143,21 @@ def test_links_in_link_labels_are_not_quadratic():
 
 @pytest.mark.parametrize("schema", ["git:", "git:/"])
 def test_custom_schema_in_link_label(schema):
-    """A custom schema is found in a link label, even one ending in `/`.
+    """A custom schema is found, even one ending in `/`.
 
     The scheme is checked against linkify's schemas on the text up to and
-    including `://`, so a schema such as `git:/` is still recognised.
+    including `://`, so a schema such as `git:/` is still recognised and the URL
+    is linked before emphasis can split it.  In a link label the brackets alone
+    decide where the label ends.
     """
     md = MarkdownIt(options_update={"linkify": True}).enable("linkify")
     assert md.linkify is not None
     md.linkify.add(schema, {"validate": r"^[^\s\]]+"})
+    assert md.renderInline("abcde git://host.com/_a_") == (
+        'abcde <a href="git://host.com/_a_">git://host.com/_a_</a>'
+    )
     assert md.renderInline("abcde[git://host.com/[a]](u)") == (
-        'abcde[<a href="git://host.com/%5Ba">git://host.com/[a</a>]](u)'
+        'abcde<a href="u">git://host.com/[a]</a>'
     )
 
 
@@ -240,3 +246,20 @@ def test_linkify_scheme_is_ascii_only(prefix):
     assert mdit.render(f"{prefix}http://example.com") == (
         f'<p>{prefix}<a href="http://example.com">http://example.com</a></p>\n'
     )
+
+
+def test_url_stops_at_pos_max():
+    """A URL is not matched past the end of the range being tokenized.
+
+    Plugins tokenize a part of the source by lowering `posMax`, such as the
+    attrs plugin for `[text]{.class}` spans.
+    """
+    md = MarkdownIt(options_update={"linkify": True}).enable("linkify")
+    src = "http://a.com/(x]y)"
+    state = StateInline(src, md, {}, [])
+    state.posMax = src.index("]")
+    state.pos = src.index(":")
+    state.pending = "http"
+    assert linkify(state, False)
+    assert state.pos <= state.posMax
+    assert state.tokens[1].content == "http://a.com/"
