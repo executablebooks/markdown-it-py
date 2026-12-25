@@ -193,6 +193,16 @@ def test_gfm_like2_alert_token_map():
     assert tokens[0].map == [0, 2]
 
 
+def test_gfm_like2_alert_lazy_continuation_token_map():
+    md = MarkdownIt("gfm-like2", GFM_LIKE2_OPTIONS)
+    tokens = md.parse("> [!NOTE]\nbody\n\noutside")
+    assert [(t.type, t.map) for t in tokens if t.map and t.nesting == 1] == [
+        ("alert_open", [0, 2]),
+        ("paragraph_open", [1, 2]),
+        ("paragraph_open", [3, 4]),
+    ]
+
+
 def test_enable():
     md = MarkdownIt("zero").enable("heading")
     assert md.get_active_rules() == {
