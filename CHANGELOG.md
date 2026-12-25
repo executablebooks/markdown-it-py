@@ -1,5 +1,11 @@
 # Change Log
 
+## Unreleased
+
+### 🐛 Fixed
+
+* 🐛 Keep a paragraph starting without a `>` immediately after an alert marker inside the alert.
+
 ## 4.4.0 - 2026-12-16
 
 This release fixes several parsing paths where crafted input took exponential or quadratic time (security),

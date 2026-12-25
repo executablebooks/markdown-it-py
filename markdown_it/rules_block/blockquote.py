@@ -4,6 +4,7 @@ from __future__ import annotations
 import logging
 
 from ..common.utils import isStrSpace
+from .paragraph import paragraph
 from .state_block import StateBlock
 
 LOGGER = logging.getLogger(__name__)
@@ -301,8 +302,14 @@ def blockquote(state: StateBlock, startLine: int, endLine: int, silent: bool) ->
         title_token.children = []
         token = state.push("alert_title_close", "p", -1)
 
-        # Skip the marker line (startLine) and tokenize from startLine + 1.
+        # Skip the marker line (startLine) and parse from startLine + 1.
         contentStart = startLine + 1
+        if contentStart < nextLine and state.sCount[contentStart] < 0:
+            # The marker line is directly followed by a lazy continuation line
+            # (no `>` prefix), which can only be paragraph text.
+            # tokenize() would stop at its negative indent, so parse it here.
+            paragraph(state, contentStart, nextLine, False)
+            contentStart = state.line
         if contentStart < nextLine:
             # tokenize() updates state.line to nextLine as part of its
             # contract, consistent with the blockquote code path below.

@@ -153,6 +153,76 @@ Empty alert (marker only)
 </div>
 .
 
+Lazy continuation after marker
+.
+> [!NOTE]
+Body
+.
+<div class="markdown-alert markdown-alert-note">
+<p class="markdown-alert-title">Note</p>
+<p>Body</p>
+</div>
+.
+
+Lazy continuation mixed with quoted lines, ended by a blank line
+.
+> [!NOTE]
+One
+two
+> three
+>
+> - item
+
+Outside
+.
+<div class="markdown-alert markdown-alert-note">
+<p class="markdown-alert-title">Note</p>
+<p>One
+two
+three</p>
+<ul>
+<li>item</li>
+</ul>
+</div>
+<p>Outside</p>
+.
+
+Lazy continuation ended by another block
+.
+> [!NOTE]
+Body
+# Outside
+.
+<div class="markdown-alert markdown-alert-note">
+<p class="markdown-alert-title">Note</p>
+<p>Body</p>
+</div>
+<h1>Outside</h1>
+.
+
+Lazy continuation is always paragraph text
+.
+> [!NOTE]
+    # Body
+.
+<div class="markdown-alert markdown-alert-note">
+<p class="markdown-alert-title">Note</p>
+<p># Body</p>
+</div>
+.
+
+No lazy continuation after a blank line in the alert
+.
+> [!NOTE]
+>
+Outside
+.
+<div class="markdown-alert markdown-alert-note">
+<p class="markdown-alert-title">Note</p>
+</div>
+<p>Outside</p>
+.
+
 Alert with list
 .
 > [!IMPORTANT]
