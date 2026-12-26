@@ -82,27 +82,24 @@ def test_reference_title_continued_on_next_line_requires_whitespace() -> None:
 
 
 @pytest.mark.parametrize(
-    "src", ["[a]: /u\n\n# H\n", "p\n\n[a]: /u\n\nq\n"], ids=["heading", "paragraphs"]
+    "src",
+    [
+        "[a]: /u\n\n# H\n",
+        "p\n\n[a]: /u\n\nq\n",
+        "> [a]: /u\n",
+        "- [a]: /u\n",
+        "- [a]: /u\n  b\n",
+        "- [a]: /u\n  [a]\n",
+    ],
+    ids=["heading", "paragraphs", "quote", "list_empty", "list_text", "list_link"],
 )
 def test_inline_definitions_render_nothing(src):
     md = MarkdownIt(options_update={"inline_definitions": True})
     assert md.render(src) == MarkdownIt().render(src)
 
 
-@pytest.mark.parametrize(
-    "src,expected",
-    [
-        ("> [a]: /u\n", "<blockquote>\n</blockquote>\n"),
-        ("- [a]: /u\n  b\n", "<ul>\n<li>\nb</li>\n</ul>\n"),
-    ],
-    ids=["quote", "list"],
-)
-def test_inline_definitions_render_in_container(src, expected):
-    md = MarkdownIt(options_update={"inline_definitions": True})
-    assert md.render(src) == expected
-
-
 def test_inline_definitions_user_render_rule() -> None:
     md = MarkdownIt(options_update={"inline_definitions": True})
     md.add_render_rule("definition", lambda self, *args: "<!-- def -->")
     assert md.render("[a]: /u\n") == "<!-- def -->"
+    assert md.render("- [a]: /u\n") == "<ul>\n<li>\n<!-- def --></li>\n</ul>\n"
