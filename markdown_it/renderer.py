@@ -167,8 +167,18 @@ class RendererHTML(RendererProtocol):
         if token.block:
             needLf = True
 
-            if token.nesting == 1 and (idx + 1 < len(tokens)):
-                nextToken = tokens[idx + 1]
+            next_idx = idx + 1
+            # Definitions render nothing by default, so look past them.
+            while (
+                next_idx < len(tokens)
+                and tokens[next_idx].type == "definition"
+                and getattr(self.rules.get("definition"), "__func__", None)
+                is RendererHTML.definition
+            ):
+                next_idx += 1
+
+            if token.nesting == 1 and (next_idx < len(tokens)):
+                nextToken = tokens[next_idx]
 
                 if nextToken.type == "inline" or nextToken.hidden:
                     # Block-level tag containing an inline tag.
@@ -258,6 +268,12 @@ class RendererHTML(RendererProtocol):
             + escapeHtml(tokens[idx].content)
             + "</code>"
         )
+
+    def definition(
+        self, tokens: Sequence[Token], idx: int, options: OptionsDict, env: EnvType
+    ) -> str:
+        """Render nothing for a link reference definition."""
+        return ""
 
     def code_block(
         self,
