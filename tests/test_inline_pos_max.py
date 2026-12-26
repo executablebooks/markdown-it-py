@@ -8,7 +8,7 @@ from markdown_it.rules_inline.state_inline import StateInline
 
 
 @pytest.mark.parametrize("silent", [False, True])
-def test_text_rule_stops_at_pos_max(silent: bool) -> None:
+def test_text_rule_stops_at_pos_max(silent):
     """``text`` must not scan past ``state.posMax`` when a terminator follows."""
     md = MarkdownIt("commonmark")
     state = StateInline("hello world! tail", md, {}, [])
@@ -39,9 +39,7 @@ def test_text_tokenize_respects_pos_max() -> None:
     ],
 )
 @pytest.mark.parametrize("silent", [False, True])
-def test_entity_rule_does_not_match_past_pos_max(
-    src: str, pos_max: int, silent: bool
-) -> None:
+def test_entity_rule_does_not_match_past_pos_max(src, pos_max, silent):
     md = MarkdownIt("commonmark")
     state = StateInline(src, md, {}, [])
     state.posMax = pos_max
@@ -59,9 +57,7 @@ def test_entity_rule_does_not_match_past_pos_max(
         ("&amp; rest", 5, "&"),
     ],
 )
-def test_entity_rule_matches_up_to_pos_max(
-    src: str, pos_max: int, expected: str
-) -> None:
+def test_entity_rule_matches_up_to_pos_max(src, pos_max, expected):
     md = MarkdownIt("commonmark")
     state = StateInline(src, md, {}, [])
     state.posMax = pos_max
@@ -87,9 +83,7 @@ def test_entity_rule_matches_up_to_pos_max(
     ],
 )
 @pytest.mark.parametrize("silent", [False, True])
-def test_html_inline_rule_does_not_match_past_pos_max(
-    src: str, pos_max: int, silent: bool
-) -> None:
+def test_html_inline_rule_does_not_match_past_pos_max(src, pos_max, silent):
     md = MarkdownIt("commonmark")
     state = StateInline(src, md, {}, [])
     state.posMax = pos_max
@@ -114,9 +108,7 @@ def test_html_inline_rule_does_not_match_past_pos_max(
         ("<![CDATA[x]]> rest", 13, "<![CDATA[x]]>"),
     ],
 )
-def test_html_inline_rule_matches_up_to_pos_max(
-    src: str, pos_max: int, expected: str
-) -> None:
+def test_html_inline_rule_matches_up_to_pos_max(src, pos_max, expected):
     md = MarkdownIt("commonmark")
     state = StateInline(src, md, {}, [])
     state.posMax = pos_max
@@ -137,7 +129,7 @@ def test_html_inline_rule_matches_up_to_pos_max(
         ("(a <!--)-->", "<p><span>a &lt;!--</span>--&gt;</p>\n"),
     ],
 )
-def test_custom_span_rule_lowering_pos_max(src: str, expected: str) -> None:
+def test_custom_span_rule_lowering_pos_max(src, expected):
     """An inline plugin lowering ``state.posMax`` must not leak past the boundary."""
 
     def paren_span(state: StateInline, silent: bool) -> bool:
