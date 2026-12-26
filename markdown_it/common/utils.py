@@ -19,6 +19,8 @@ def charCodeAt(src: str, pos: int) -> int | None:
 
     This was added for compatibility with python
     """
+    if pos < 0:
+        return None
     try:
         return ord(src[pos])
     except IndexError:
@@ -34,6 +36,8 @@ def charStrAt(src: str, pos: int) -> str | None:
 
     This was added for compatibility with python
     """
+    if pos < 0:
+        return None
     try:
         return src[pos]
     except IndexError:
