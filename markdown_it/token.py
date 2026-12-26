@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, MutableMapping
 import dataclasses as dc
-from typing import Any, Literal
+from typing import Any, Literal, cast
 import warnings
 
 
@@ -182,8 +182,12 @@ class Token:
 
     @classmethod
     def from_dict(cls, dct: MutableMapping[str, Any]) -> Token:
-        """Convert a dict to a Token."""
+        """Convert a dict to a Token, reusing any already constructed children."""
         token = cls(**dct)
         if token.children:
-            token.children = [cls.from_dict(c) for c in token.children]  # type: ignore[arg-type]
+            children = cast("list[Token | MutableMapping[str, Any]]", token.children)
+            token.children = [
+                child if isinstance(child, Token) else cls.from_dict(child)
+                for child in children
+            ]
         return token
