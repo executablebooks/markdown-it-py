@@ -32,17 +32,17 @@ def html_inline(state: StateInline, silent: bool) -> bool:
     # anywhere at or after this offset, no match is possible; bail out before
     # running the regex, whose lazy sub-patterns would scan to the end of the
     # input.  Without this, a run of unterminated openers is quadratic.
-    if src.startswith("<!--", pos):
+    if src.startswith("<!--", pos, maximum):
         # `<!-->` / `<!--->`, else `<!--` ... `-->` (`<!---->` is the shortest)
         if state.html_terminator_last(">") < pos + 4:
             return False
         if (
-            not src.startswith("<!-->", pos)
-            and not src.startswith("<!--->", pos)
+            not src.startswith("<!-->", pos, maximum)
+            and not src.startswith("<!--->", pos, maximum)
             and state.html_terminator_last("-->") < pos + 4
         ):
             return False
-    elif src.startswith("<![CDATA[", pos):
+    elif src.startswith("<![CDATA[", pos, maximum):
         if state.html_terminator_last("]]>") < pos + 9:  # `<![CDATA[]]>`
             return False
     elif ch == "?":
@@ -54,7 +54,7 @@ def html_inline(state: StateInline, silent: bool) -> bool:
     elif state.html_terminator_last(">") < pos + 2:  # `<a>`, `</a>`
         return False
 
-    match = HTML_TAG_RE.match(src, pos)
+    match = HTML_TAG_RE.match(src, pos, maximum)
     if not match:
         return False
 
