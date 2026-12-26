@@ -387,6 +387,9 @@ This dictionary can also be deserialized:
 Token.from_dict(tokens[1].as_dict())
 ```
 
+Use `as_dict(children=False)` when only the outer token needs to become a dictionary.
+If you pass that dictionary to `Token.from_dict()`, the original child tokens are reused.
+
 ### Creating a syntax tree
 
 ```{versionchanged} 0.7.0

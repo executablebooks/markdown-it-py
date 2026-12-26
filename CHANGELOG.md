@@ -1,5 +1,9 @@
 # Change Log
 
+## Unreleased
+
+* 🐛 Let `Token.from_dict()` reuse child tokens left unconverted by `Token.as_dict(children=False)`.
+
 ## 4.4.0 - 2026-12-16
 
 This release fixes several parsing paths where crafted input took exponential or quadratic time (security),

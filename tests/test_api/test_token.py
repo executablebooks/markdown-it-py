@@ -85,3 +85,32 @@ def test_require_map_after_reassignment():
     token.map = None
     with pytest.raises(ValueError, match="custom"):
         token.require_map()
+
+
+def test_roundtrip_with_unconverted_children() -> None:
+    """The shallow dictionary representation keeps existing child objects."""
+    inline = MarkdownIt().parseInline("some **text**")[0]
+    assert inline.children is not None
+
+    restored = Token.from_dict(inline.as_dict(children=False))
+
+    assert restored == inline
+    assert restored is not inline
+    assert restored.children is not None
+    assert all(
+        original is child
+        for original, child in zip(inline.children, restored.children, strict=True)
+    )
+
+
+def test_from_dict_with_mixed_children() -> None:
+    """Rebuild a serialized child without rebuilding its existing sibling."""
+    child = Token("text", "", 0, content="first")
+    serialized = Token("text", "", 0, content="second").as_dict()
+    inline = Token.from_dict(
+        {"type": "inline", "tag": "", "nesting": 0, "children": [child, serialized]}
+    )
+
+    assert inline.children is not None
+    assert inline.children[0] is child
+    assert inline.children[1].as_dict() == serialized
