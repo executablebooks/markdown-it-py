@@ -4,6 +4,7 @@ import re
 import pytest
 
 from markdown_it import MarkdownIt, presets
+from markdown_it.rules_block.state_block import StateBlock
 from markdown_it.rules_inline.backticks import backtick
 from markdown_it.rules_inline.state_inline import StateInline
 from markdown_it.token import Token
@@ -187,3 +188,24 @@ def test_backslash_before_space(src, expected):
     (CommonMark 6.1), so a single trailing space is stripped before a soft break.
     The two-space hard line break is in ``fixtures/commonmark_extras.md``."""
     assert MarkdownIt("commonmark").render(src) == expected
+
+
+@pytest.mark.parametrize(
+    ("src", "content"),
+    [
+        ("a\nb\nc\n", "a\nb"),
+        # the table rule must get the end line too, or it would end the paragraph
+        ("a\nb | c\n--|--\n", "a\nb | c"),
+    ],
+)
+def test_paragraph_ends_at_end_line(src, content):
+    """A paragraph must not continue past the end line given to ``block.tokenize``
+    (as in markdown-it), so a plugin can parse just a part of the source."""
+    md = MarkdownIt("commonmark").enable("table")
+    tokens: list[Token] = []
+    state = StateBlock(src, md, {}, tokens)
+    md.block.tokenize(state, 0, 2)
+    assert [(t.content, t.map) for t in tokens if t.type == "inline"] == [
+        (content, [0, 2])
+    ]
+    assert state.line == 2
