@@ -110,7 +110,7 @@ def test_reference_label_limit_upstream():
 
 
 @pytest.mark.parametrize("preset", ["commonmark", "js-default"])
-def test_reference_labels_distinguish_dotless_i(preset: str) -> None:
+def test_reference_labels_distinguish_dotless_i(preset):
     """Default Unicode case folding does not equate Turkish dotless i and i."""
     md = MarkdownIt(preset, {"xhtmlOut": True})
     source = (
@@ -138,9 +138,7 @@ def test_reference_labels_distinguish_dotless_i(preset: str) -> None:
         ("\u13a0ꭰ", "ꭰ\u13a0", "\u13a0\u13a0"),
     ],
 )
-def test_reference_label_casefold_preserves_existing_keys(
-    left: str, right: str, expected_key: str
-) -> None:
+def test_reference_label_casefold_preserves_existing_keys(left, right, expected_key):
     assert left.casefold() == right.casefold()
     assert normalizeReference(left) == normalizeReference(right) == expected_key
 
