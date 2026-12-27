@@ -1,5 +1,10 @@
 # Change Log
 
+## Unreleased
+
+- 🐛 FIX: Keep indented lines such as `    # heading` inside a nested block quote
+  when they continue its paragraph ([markdown-it#1248](https://github.com/markdown-it/markdown-it/issues/1248)).
+
 ## 4.4.0 - 2026-12-16
 
 This release fixes several parsing paths where crafted input took exponential or quadratic time (security),

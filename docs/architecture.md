@@ -79,6 +79,12 @@ More details about tokens:
 
 Rules are functions, doing "magic" with parser `state` objects. A rule is associated with one or more *chains* and is unique. For instance, a `blockquote` token is associated with `blockquote`, `paragraph`, `heading` and `list` chains.
 
+For example, the block quote rule checks whether a line without a `>` marker
+can continue the current paragraph (a *lazy continuation*).
+In nested quotes, the outer quote makes that check with the original indentation.
+An inner quote must respect the result so that a continuation like `    # text`
+doesn't turn into a heading.
+
 Rules are managed by names via [Ruler](https://markdown-it.github.io/markdown-it/#Ruler) instances and can be  `enabled` / `disabled` from the [MarkdownIt](https://markdown-it.github.io/markdown-it/#MarkdownIt) methods.
 
 Note that some rules have a `validation mode` - in this mode rules do not

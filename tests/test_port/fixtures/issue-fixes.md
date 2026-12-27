@@ -244,3 +244,22 @@ para
 *a*
 </pre>
 .
+
+markdown-it/markdown-it#1248 nested quotes keep indented lazy continuations
+.
+>> a
+    # h
+    - item
+>> b
+   # outside
+.
+<blockquote>
+<blockquote>
+<p>a
+# h
+- item
+b</p>
+</blockquote>
+</blockquote>
+<h1>outside</h1>
+.
