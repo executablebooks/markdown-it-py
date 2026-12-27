@@ -10,11 +10,20 @@ from .state_block import StateBlock
 
 LOGGER = logging.getLogger(__name__)
 
+# What a start condition may be followed by: a space or a tab, as in CommonMark
+# 0.31.2 and markdown-it 15.1.0.  Not `\s`, which in Python matches the Unicode
+# spaces (U+00A0, U+2028, U+3000, ...) and U+0085 and U+001C to U+001F as well,
+# none of which the tag grammar in `..common.html_re` accepts.
+start_ws = "[ \\t]"
+
 # An array of opening and corresponding closing sequences for html tags,
 # last argument defines whether it can terminate a paragraph or not
 HTML_SEQUENCES: list[tuple[re.Pattern[str], re.Pattern[str], bool]] = [
     (
-        re.compile(r"^<(?a:(script|pre|style|textarea))(?=(\s|>|$))", re.IGNORECASE),
+        re.compile(
+            "^<(?a:(script|pre|style|textarea))(?=(" + start_ws + "|>|$))",
+            re.IGNORECASE,
+        ),
         re.compile(r"<\/(?a:(script|pre|style|textarea))>", re.IGNORECASE),
         True,
     ),
@@ -24,12 +33,13 @@ HTML_SEQUENCES: list[tuple[re.Pattern[str], re.Pattern[str], bool]] = [
     (re.compile(r"^<!\[CDATA\["), re.compile(r"\]\]>"), True),
     (
         re.compile(
-            "^</?(?a:(" + "|".join(block_names) + "))(?=(\\s|/?>|$))", re.IGNORECASE
+            "^</?(?a:(" + "|".join(block_names) + "))(?=(" + start_ws + "|/?>|$))",
+            re.IGNORECASE,
         ),
         re.compile(r"^$"),
         True,
     ),
-    (re.compile(HTML_OPEN_CLOSE_TAG_STR + "\\s*$"), re.compile(r"^$"), False),
+    (re.compile(HTML_OPEN_CLOSE_TAG_STR + start_ws + "*$"), re.compile(r"^$"), False),
 ]
 
 
