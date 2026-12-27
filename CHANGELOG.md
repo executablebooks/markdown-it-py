@@ -1,5 +1,9 @@
 # Change Log
 
+## Unreleased
+
+- Recognize GFM whitespace inside and after task list markers, including line breaks within a paragraph.
+
 ## 4.4.0 - 2026-12-16
 
 This release fixes several parsing paths where crafted input took exponential or quadratic time (security),

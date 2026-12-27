@@ -1,10 +1,13 @@
 # Lists
 import logging
 
-from ..common.utils import ASCII_TRIM_CHARS, isStrSpace
+from ..common.utils import isStrSpace
 from .state_block import StateBlock
 
 LOGGER = logging.getLogger(__name__)
+
+# https://github.github.com/gfm/#whitespace-character
+_TASK_WHITESPACE = " \t\n\v\f\r"
 
 
 # Search `[-+*][\n ]`, returns next pos after marker on success
@@ -253,12 +256,6 @@ def list_block(state: StateBlock, startLine: int, endLine: int, silent: bool) ->
         state.tShift[startLine] = contentStart - state.bMarks[startLine]
         state.sCount[startLine] = offset
 
-        checked = (
-            _detect_task_checkbox(state.src, contentStart, maximum)
-            if state.md.options.get("tasklists", False)
-            else None
-        )
-
         if contentStart >= maximum and state.isEmpty(startLine + 1):
             # workaround for this case
             # (list item is empty, list terminates before "foo"):
@@ -278,15 +275,21 @@ def list_block(state: StateBlock, startLine: int, endLine: int, silent: bool) ->
         # block parsing turns text such as "[x] # title" into a heading.
         firstBlock = state.tokens[itemTokIdx + 1 : itemTokIdx + 3]
         if (
-            checked is not None
+            state.md.options.get("tasklists", False)
             and len(firstBlock) == 2
             and firstBlock[0].type == "paragraph_open"
             and firstBlock[1].type == "inline"
         ):
-            state.tokens[itemTokIdx].meta["checked"] = checked
-            # Drop the marker and the whitespace after it, as the paragraph rule
-            # trims its content (ASCII whitespace only: a leading U+3000 is text).
-            firstBlock[1].content = firstBlock[1].content[3:].lstrip(ASCII_TRIM_CHARS)
+            # Use the paragraph so a marker can span a line break, but never
+            # consume whitespace from the next block. Preserve empty tasks
+            # whose trailing space was trimmed by the paragraph rule.
+            content = firstBlock[1].content
+            if len(content) == 3 and contentStart + 3 < maximum:
+                content = state.src[contentStart : contentStart + 4]
+            checked = _detect_task_checkbox(content)
+            if checked is not None:
+                state.tokens[itemTokIdx].meta["checked"] = checked
+                firstBlock[1].content = content[3:].lstrip(_TASK_WHITESPACE)
 
         # If any of list item is tight, mark list as tight
         if (not state.tight) or prevEmptyEnd:
@@ -384,26 +387,14 @@ def list_block(state: StateBlock, startLine: int, endLine: int, silent: bool) ->
     return True
 
 
-def _detect_task_checkbox(src: str, pos: int, maximum: int) -> bool | None:
-    """Detect ``[ ]``, ``[x]``, or ``[X]`` at *pos*, followed by whitespace.
-
-    Returns ``True`` (checked), ``False`` (unchecked), or ``None`` (no match).
-    """
-    # Need at least 4 chars: `[`, char, `]`, whitespace
-    if pos + 4 > maximum:
+def _detect_task_checkbox(content: str) -> bool | None:
+    """Return the checked state of a GFM task marker, or None for a non-task."""
+    if len(content) < 4 or content[0] != "[" or content[2] != "]":
         return None
-    if src[pos] != "[":
+    if content[3] not in _TASK_WHITESPACE:
         return None
-    inner = src[pos + 1]
-    if src[pos + 2] != "]":
-        return None
-    if inner == " ":
-        checked = False
-    elif inner in ("x", "X"):
-        checked = True
-    else:
-        return None
-    # After `]`, must have whitespace
-    if src[pos + 3] not in (" ", "\t"):
-        return None
-    return checked
+    if content[1] in _TASK_WHITESPACE:
+        return False
+    if content[1] in ("x", "X"):
+        return True
+    return None

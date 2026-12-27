@@ -186,6 +186,20 @@ def test_gfm_like2_tasklist_xhtml(xhtml_out, editable, marker):
         assert checkbox.tail == " task"
 
 
+@pytest.mark.parametrize("space", [" ", "\t", "\v", "\f", "\n"])
+def test_tasklist_whitespace(space):
+    md = MarkdownIt("gfm-like2", GFM_LIKE2_OPTIONS)
+    assert md.render(f"- [{space}] pending") == md.render("- [ ] pending")
+    assert md.render(f"- [x]{space}done") == md.render("- [x] done")
+
+
+def test_tasklist_marker_at_block_boundary():
+    md = MarkdownIt("gfm-like2", GFM_LIKE2_OPTIONS)
+    assert "<input" not in md.render("- [x]\n- next")
+    assert "<input" not in md.render("- [x]\u3000next")
+    assert "<input" in md.render("- [x] ")
+
+
 def test_gfm_like2_alert_token_map():
     md = MarkdownIt("gfm-like2", GFM_LIKE2_OPTIONS)
     tokens = md.parse("> [!NOTE]\n> body")
