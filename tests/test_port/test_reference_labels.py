@@ -1,6 +1,9 @@
+from itertools import product
+
 import pytest
 
 from markdown_it import MarkdownIt
+from markdown_it.common.utils import normalizeReference
 from markdown_it.utils import EnvType
 
 
@@ -104,3 +107,51 @@ def test_reference_label_limit_upstream():
     env: EnvType = {}
     md.parse(f"[{'a' * 999}]: /url\n\n[{'b' * 1000}]: /url", env)
     assert list(env["references"]) == ["A" * 999]
+
+
+@pytest.mark.parametrize("preset", ["commonmark", "js-default"])
+def test_reference_labels_distinguish_dotless_i(preset):
+    """Default Unicode case folding does not equate Turkish dotless i and i."""
+    md = MarkdownIt(preset, {"xhtmlOut": True})
+    source = (
+        "[s\u0131k] [sik][] [plain][SIK] ![dotless][s\u0131k]\n\n"
+        "[sik]: /plain\n[s\u0131k]: /dotless\n"
+    )
+    env: EnvType = {}
+    assert md.render(source, env) == (
+        '<p><a href="/dotless">s\u0131k</a> <a href="/plain">sik</a> '
+        '<a href="/plain">plain</a> <img src="/dotless" alt="dotless" /></p>\n'
+    )
+    assert set(env["references"]) == {"SIK", "s\u0131k"}
+    assert "duplicate_refs" not in env
+
+
+@pytest.mark.parametrize(
+    ("left", "right", "expected_key"),
+    [
+        ("I", "i", "I"),
+        ("İ", "i\u0307", "I\u0307"),
+        ("Straße", "STRASSE", "STRASSE"),
+        ("oﬃce", "office", "OFFICE"),
+        ("ΑΣ", "ας", "ΑΣ"),
+        ("ᾀ", "ἀι", "ἈΙ"),
+        ("\u13a0ꭰ", "ꭰ\u13a0", "\u13a0\u13a0"),
+    ],
+)
+def test_reference_label_casefold_preserves_existing_keys(left, right, expected_key):
+    assert left.casefold() == right.casefold()
+    assert normalizeReference(left) == normalizeReference(right) == expected_key
+
+
+def test_reference_label_canonical_key_round_trips_through_casefold() -> None:
+    # Include context-sensitive Greek sigma, expanding folds, Turkic i,
+    # Cherokee, and combining characters, alone and in multi-character labels.
+    alphabet = "aIi\u0131İßẞﬃΣ\u03c3ςἈᾀΩω\u13a0ꭰ\u0307"
+    by_fold: dict[str, str] = {}
+    for length in (1, 2, 3):
+        for chars in product(alphabet, repeat=length):
+            label = "".join(chars)
+            folded = label.casefold()
+            key = normalizeReference(label)
+            assert key.casefold() == folded
+            assert key == by_fold.setdefault(folded, key)

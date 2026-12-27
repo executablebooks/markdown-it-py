@@ -1,5 +1,11 @@
 # Change Log
 
+## Unreleased
+
+### 🐛 Fixed
+
+* 🐛 Use Unicode case folding for link reference labels without merging distinct Turkish dotless-i and i labels. Existing uppercase reference keys are preserved when they do not change the fold.
+
 ## 4.4.0 - 2026-12-16
 
 This release fixes several parsing paths where crafted input took exponential or quadratic time (security),
