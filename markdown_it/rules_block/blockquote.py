@@ -235,10 +235,13 @@ def blockquote(state: StateBlock, startLine: int, endLine: int, silent: bool) ->
         # Case 3: another tag found.
         terminate = False
 
-        for terminatorRule in terminatorRules:
-            if terminatorRule(state, nextLine, endLine, True):
-                terminate = True
-                break
+        # An outer quote already checked lazy continuations with their
+        # original indentation, before replacing it with -1.
+        if state.sCount[nextLine] >= 0:
+            for terminatorRule in terminatorRules:
+                if terminatorRule(state, nextLine, endLine, True):
+                    terminate = True
+                    break
 
         if terminate:
             # Quirk to enforce "hard termination mode" for paragraphs;
