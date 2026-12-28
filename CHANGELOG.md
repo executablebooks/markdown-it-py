@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-- Recognize GFM whitespace inside and after task list markers, including line breaks within a paragraph.
+- In `gfm-like2`, recognize GFM whitespace inside and after task list markers.
+  A line break immediately after the marker now counts as whitespace within the same paragraph.
+  GitHub renders the marker as plain text in this case.
 
 ## 4.4.0 - 2026-12-16
 

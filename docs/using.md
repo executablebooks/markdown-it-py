@@ -62,8 +62,20 @@ You can define this configuration *via* directly supplying a dictionary or a pre
   GitHub-style alerts (`> [!NOTE]`), and single-tilde strikethrough (`~text~`).
   **Important**, to use this configuration you must have `linkify-it-py` installed.
 
-Task list markers accept [GFM whitespace](https://github.github.com/gfm/#whitespace-character)
-inside an unchecked box and after the marker, including a line break within the same paragraph.
+For [task list markers](https://github.github.com/gfm/#task-list-items-extension-),
+`gfm-like2` uses the [GFM definition of whitespace](https://github.github.com/gfm/#whitespace-character)
+inside an unchecked box and after the marker.
+This includes a line break within the same paragraph.
+
+```markdown
+- [x]
+  done
+```
+
+Here `gfm-like2` renders a checked task, just as it does for `- [x] done`.
+GitHub and JavaScript's `markdown-it` with `markdown-it-task-lists` render
+`[x]` as plain text in the two-line example.
+For consistent rendering across these parsers, put the marker and the start of the text on the same line.
 
 The `xhtmlOut` option controls self-closing tags, including task-list checkbox inputs.
 It defaults to `True` in `commonmark`, `gfm-like`, and `gfm-like2`.

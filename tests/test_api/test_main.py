@@ -193,6 +193,22 @@ def test_tasklist_whitespace(space):
     assert md.render(f"- [x]{space}done") == md.render("- [x] done")
 
 
+@pytest.mark.parametrize(
+    ("source", "single_line"),
+    [
+        ("- [ ]\n  todo", "- [ ] todo"),
+        ("> - [X]\n>   done", "> - [X] done"),
+        ("- parent\n  - [x]\n    done", "- parent\n  - [x] done"),
+    ],
+)
+def test_tasklist_line_break_after_marker(source, single_line):
+    """Follow GFM whitespace rules even where GitHub renders a literal marker."""
+    md = MarkdownIt("gfm-like2", GFM_LIKE2_OPTIONS)
+    rendered = md.render(source)
+    assert "<input" in rendered
+    assert rendered == md.render(single_line)
+
+
 def test_tasklist_marker_at_block_boundary():
     md = MarkdownIt("gfm-like2", GFM_LIKE2_OPTIONS)
     assert "<input" not in md.render("- [x]\n- next")
