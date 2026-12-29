@@ -77,3 +77,12 @@ def test_reference_title_continued_on_next_line_requires_whitespace() -> None:
     assert md.render('[ref]: <url> "open\nclose"\n\n[ref]') == (
         '<p><a href="url" title="open\nclose">ref</a></p>\n'
     )
+
+
+def test_reference_label_over_setext_underline_is_heading() -> None:
+    md = MarkdownIt("commonmark")
+    assert md.render("[TODO]:\n===\n") == "<h1>[TODO]:</h1>\n"
+    assert md.render("[r]:\n=\n\n[r]\n") == "<h1>[r]:</h1>\n<p>[r]</p>\n"
+    assert md.render("[r]:\n--\n\n[r]\n") == "<h2>[r]:</h2>\n<p>[r]</p>\n"
+    # A destination on the following line is still a definition.
+    assert md.render("[r]:\n/u\n\n[r]\n") == '<p><a href="/u">r</a></p>\n'
