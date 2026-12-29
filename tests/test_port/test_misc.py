@@ -187,3 +187,27 @@ def test_backslash_before_space(src, expected):
     (CommonMark 6.1), so a single trailing space is stripped before a soft break.
     The two-space hard line break is in ``fixtures/commonmark_extras.md``."""
     assert MarkdownIt("commonmark").render(src) == expected
+
+
+@pytest.mark.parametrize(
+    ("row", "cells"),
+    [
+        ("a|b", ["a", "b"]),
+        ("|a||b|", ["a", "", "b"]),
+        (r"a\|b|c", ["a|b", "c"]),
+        (r"\|a|b\|", ["|a", "b|"]),
+        (r"a\||b", ["a|", "b"]),
+        (r"a\|\|b|c", ["a||b", "c"]),
+        # a backslash before the pipe escapes it, even if itself escaped
+        (r"a\\|b|c", [r"a\|b", "c"]),
+        # other backslashes are left for the inline rules
+        (r"a\b|c\\", [r"a\b", r"c\\"]),
+    ],
+)
+def test_table_row_split(row, cells):
+    """Table rows are split on unescaped pipes only, in the header and the body."""
+    delimiter = "|".join(["---"] * len(cells))
+    tokens = (
+        MarkdownIt("commonmark").enable("table").parse(f"{row}\n{delimiter}\n{row}")
+    )
+    assert [t.content for t in tokens if t.type == "inline"] == cells * 2

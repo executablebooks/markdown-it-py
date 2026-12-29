@@ -8,6 +8,7 @@ from .state_block import StateBlock
 
 headerLineRe = re.compile(r"^:?-+:?$")
 enclosingPipesRe = re.compile(r"^\||\|$")
+unescapedPipeRe = re.compile(r"(?<!\\)\|")
 
 # Limit the amount of empty autocompleted cells in a table,
 # see https://github.com/markdown-it/markdown-it/issues/1000,
@@ -26,34 +27,10 @@ def getLine(state: StateBlock, line: int) -> str:
 
 
 def escapedSplit(string: str) -> list[str]:
-    result: list[str] = []
-    pos = 0
-    max = len(string)
-    isEscaped = False
-    lastPos = 0
-    current = ""
-    ch = charStrAt(string, pos)
-
-    while pos < max:
-        if ch == "|":
-            if not isEscaped:
-                # pipe separating cells, '|'
-                result.append(current + string[lastPos:pos])
-                current = ""
-                lastPos = pos + 1
-            else:
-                # escaped pipe, '\|'
-                current += string[lastPos : pos - 1]
-                lastPos = pos
-
-        isEscaped = ch == "\\"
-        pos += 1
-
-        ch = charStrAt(string, pos)
-
-    result.append(current + string[lastPos:])
-
-    return result
+    """Split a table row on its unescaped pipes, and unescape the others."""
+    if "\\|" not in string:
+        return string.split("|")
+    return [cell.replace("\\|", "|") for cell in unescapedPipeRe.split(string)]
 
 
 def table(state: StateBlock, startLine: int, endLine: int, silent: bool) -> bool:
