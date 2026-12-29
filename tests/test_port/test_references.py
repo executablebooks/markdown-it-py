@@ -77,3 +77,10 @@ def test_reference_title_continued_on_next_line_requires_whitespace() -> None:
     assert md.render('[ref]: <url> "open\nclose"\n\n[ref]') == (
         '<p><a href="url" title="open\nclose">ref</a></p>\n'
     )
+
+
+def test_inline_definitions_render_no_html() -> None:
+    md = MarkdownIt("commonmark", {"inline_definitions": True})
+    assert md.render("[a]: /u\n\n# H\n\n[a]\n") == (
+        '<h1>H</h1>\n<p><a href="/u">a</a></p>\n'
+    )

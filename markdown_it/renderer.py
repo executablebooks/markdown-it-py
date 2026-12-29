@@ -371,6 +371,13 @@ class RendererHTML(RendererProtocol):
     ) -> str:
         return tokens[idx].content
 
+    def definition(
+        self, tokens: Sequence[Token], idx: int, options: OptionsDict, env: EnvType
+    ) -> str:
+        # Link reference definitions produce no HTML output; the token
+        # only exists when the inline_definitions option is enabled.
+        return ""
+
     def html_inline(
         self, tokens: Sequence[Token], idx: int, options: OptionsDict, env: EnvType
     ) -> str:
