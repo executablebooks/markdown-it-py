@@ -41,7 +41,7 @@ def reference(state: StateBlock, startLine: int, _endLine: int, silent: bool) ->
             labelEnd = pos
             break
         elif ch == 0x0A:  # /* \n */
-            if (lineContent := getNextLine(state, nextLine)) is not None:
+            if (lineContent := getNextLine(state, nextLine, in_label=True)) is not None:
                 string += lineContent
                 maximum = len(string)
                 nextLine += 1
@@ -50,7 +50,8 @@ def reference(state: StateBlock, startLine: int, _endLine: int, silent: bool) ->
             if (
                 pos < maximum
                 and charCodeAt(string, pos) == 0x0A
-                and (lineContent := getNextLine(state, nextLine)) is not None
+                and (lineContent := getNextLine(state, nextLine, in_label=True))
+                is not None
             ):
                 string += lineContent
                 maximum = len(string)
@@ -197,12 +198,23 @@ def reference(state: StateBlock, startLine: int, _endLine: int, silent: bool) ->
     return True
 
 
-def getNextLine(state: StateBlock, nextLine: int) -> str | None:
+def getNextLine(
+    state: StateBlock, nextLine: int, *, in_label: bool = False
+) -> str | None:
     endLine = state.lineMax
 
     if nextLine >= endLine or state.isEmpty(nextLine):
         # empty line or end of input
         return None
+
+    if not in_label and not state.is_code_block(nextLine):
+        # A setext heading underline cannot be the destination or title
+        # continuation of a reference definition: "[label]:" followed by
+        # "===" or "--" is a heading, not a definition.
+        pos = state.bMarks[nextLine] + state.tShift[nextLine]
+        line = state.src[pos : state.eMarks[nextLine]].strip(" \t")
+        if line and (set(line) == {"="} or set(line) == {"-"}):
+            return None
 
     isContinuation = False
 
