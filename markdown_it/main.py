@@ -141,9 +141,7 @@ class MarkdownIt:
                 known_rules = set(self[name].ruler.get_all_rules())
                 for rule_name in rule_names:
                     if rule_name not in known_rules:
-                        raise KeyError(
-                            f"Rules manager: invalid rule name {rule_name}"
-                        )
+                        raise KeyError(f"Rules manager: invalid rule name {rule_name}")
                 component_rules.append((self[name].ruler, rule_names))
         rules2 = (components.get("inline") or {}).get("rules2")
         if rules2 is not None:
