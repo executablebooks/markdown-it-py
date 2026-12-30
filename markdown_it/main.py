@@ -128,18 +128,35 @@ class MarkdownIt:
         if options_update:
             options = {**options, **options_update}  # type: ignore
 
-        self.set(options)
-
         components = config.get("components") or {}
         # as in markdown-it 15.1.0: only core, block and inline have rules,
         # only inline has rules2, and an empty list disables the chain
+        # Validate every requested rule before changing options or any chain,
+        # so a rejected preset does not leave the parser half-configured.
+        component_rules: list[tuple[Any, list[str]]] = []
         for name in ("core", "block", "inline"):
             rules = (components.get(name) or {}).get("rules")
             if rules is not None:
-                self[name].ruler.enableOnly(rules)
+                rule_names = [rules] if isinstance(rules, str) else list(rules)
+                known_rules = set(self[name].ruler.get_all_rules())
+                for rule_name in rule_names:
+                    if rule_name not in known_rules:
+                        raise KeyError(
+                            f"Rules manager: invalid rule name {rule_name}"
+                        )
+                component_rules.append((self[name].ruler, rule_names))
         rules2 = (components.get("inline") or {}).get("rules2")
         if rules2 is not None:
-            self.inline.ruler2.enableOnly(rules2)
+            rule_names = [rules2] if isinstance(rules2, str) else list(rules2)
+            known_rules = set(self.inline.ruler2.get_all_rules())
+            for rule_name in rule_names:
+                if rule_name not in known_rules:
+                    raise KeyError(f"Rules manager: invalid rule name {rule_name}")
+            component_rules.append((self.inline.ruler2, rule_names))
+
+        self.set(options)
+        for ruler, rule_names in component_rules:
+            ruler.enableOnly(rule_names)
 
         return self
 
@@ -178,17 +195,23 @@ class MarkdownIt:
             md = MarkdownIt().enable(['sub', 'sup']).disable('smartquotes')
 
         """
-        result = []
-
         names = [names] if isinstance(names, str) else list(names)
 
-        for chain in ["core", "block", "inline"]:
-            result.extend(self[chain].ruler.enable(names, True))
-        result.extend(self.inline.ruler2.enable(names, True))
+        if not ignoreInvalid:
+            known_rules = {
+                rule_name
+                for rule_names in self.get_all_rules().values()
+                for rule_name in rule_names
+            }
+            missed = [name for name in names if name not in known_rules]
+            if missed:
+                raise ValueError(
+                    f"MarkdownIt. Failed to enable unknown rule(s): {missed}"
+                )
 
-        missed = [name for name in names if name not in result]
-        if missed and not ignoreInvalid:
-            raise ValueError(f"MarkdownIt. Failed to enable unknown rule(s): {missed}")
+        for chain in ["core", "block", "inline"]:
+            self[chain].ruler.enable(names, True)
+        self.inline.ruler2.enable(names, True)
 
         return self
 
@@ -201,17 +224,24 @@ class MarkdownIt:
         :param ignoreInvalid: set `true` to ignore errors when rule not found.
 
         """
-        result = []
-
         names = [names] if isinstance(names, str) else list(names)
 
-        for chain in ["core", "block", "inline"]:
-            result.extend(self[chain].ruler.disable(names, True))
-        result.extend(self.inline.ruler2.disable(names, True))
+        if not ignoreInvalid:
+            known_rules = {
+                rule_name
+                for rule_names in self.get_all_rules().values()
+                for rule_name in rule_names
+            }
+            missed = [name for name in names if name not in known_rules]
+            if missed:
+                raise ValueError(
+                    f"MarkdownIt. Failed to disable unknown rule(s): {missed}"
+                )
 
-        missed = [name for name in names if name not in result]
-        if missed and not ignoreInvalid:
-            raise ValueError(f"MarkdownIt. Failed to disable unknown rule(s): {missed}")
+        for chain in ["core", "block", "inline"]:
+            self[chain].ruler.disable(names, True)
+        self.inline.ruler2.disable(names, True)
+
         return self
 
     @contextmanager
