@@ -1,6 +1,9 @@
 from contextlib import redirect_stdout
+import errno
 import io
+import os
 import pathlib
+import subprocess
 import sys
 import tempfile
 from unittest.mock import patch
@@ -200,6 +203,43 @@ def test_multiple_files():
         with redirect_stdout(string_io):
             assert parse.main([str(path1), str(path2)]) == 0
         assert string_io.getvalue() == "<h1>file 1</h1>\n<ul>\n<li>file 2</li>\n</ul>\n"
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="POSIX pipe semantics")
+@pytest.mark.parametrize("size", [1, 10_000])
+@pytest.mark.parametrize("route", ["file", "stdin"])
+def test_broken_pipe(route, size, tmp_path):
+    """A closed stdout ends the CLI quietly, whether or not output was buffered."""
+    path = tmp_path / "note.md"
+    path.write_text("# title\n\n" * size)
+    args = [str(path)] if route == "file" else ["--stdin"]
+    read_end, write_end = os.pipe()
+    os.close(read_end)
+    with path.open("rb") as stdin, os.fdopen(write_end, "wb") as stdout:
+        result = subprocess.run(
+            [sys.executable, "-m", "markdown_it.cli.parse", *args],
+            stdin=stdin,
+            stdout=stdout,
+            stderr=subprocess.PIPE,
+        )
+    assert (result.returncode, result.stderr) == (0, b"")
+
+
+@pytest.mark.parametrize(("platform", "quiet"), [("win32", True), ("linux", False)])
+def test_windows_broken_pipe(platform, quiet, tmp_path):
+    """Windows can report a closed pipe as EINVAL, which elsewhere is a real error."""
+    path = tmp_path / "note.md"
+    path.write_text("# title")
+    with (
+        tempfile.TemporaryFile("w") as stdout,
+        patch.object(sys, "platform", platform),
+        patch.object(sys, "stdout", stdout),
+        patch("builtins.print", side_effect=OSError(errno.EINVAL, "Invalid argument")),
+        pytest.raises(SystemExit if quiet else OSError) as exc_info,
+    ):
+        parse.main([str(path)])
+    if quiet:
+        assert exc_info.match("^0$")
 
 
 def test_interactive_render():
