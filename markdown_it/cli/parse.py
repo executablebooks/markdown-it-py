@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 from collections.abc import Iterable, Sequence
+import errno
 import io
 import os
 import sys
@@ -65,6 +66,20 @@ def convert(filenames: Iterable[str], md: MarkdownIt | None = None) -> None:
         convert_file(filename, md)
 
 
+def _print_rendered(rendered: str) -> None:
+    """Print rendered Markdown, exiting quietly if stdout is closed."""
+    try:
+        print(rendered, end="", flush=True)
+    except OSError as exc:
+        # Windows can report a closed pipe as EINVAL, not as BrokenPipeError
+        windows_pipe = sys.platform == "win32" and exc.errno == errno.EINVAL
+        if not (isinstance(exc, BrokenPipeError) or windows_pipe):
+            raise
+        # Python flushes stdout again on exit: send that to devnull, or it fails too
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        sys.exit(0)
+
+
 def convert_stdin(md: MarkdownIt | None = None) -> None:
     """
     Parse a Markdown file and dump the output to stdout.
@@ -73,11 +88,11 @@ def convert_stdin(md: MarkdownIt | None = None) -> None:
     """
     try:
         source = sys.stdin.read().removeprefix("\ufeff")
-        rendered = (MarkdownIt() if md is None else md).render(source)
-        print(rendered, end="")
     except OSError:
         sys.stderr.write("Cannot parse Markdown from the standard input.\n")
         sys.exit(1)
+    rendered = (MarkdownIt() if md is None else md).render(source)
+    _print_rendered(rendered)
 
 
 def convert_file(filename: str, md: MarkdownIt | None = None) -> None:
@@ -88,11 +103,12 @@ def convert_file(filename: str, md: MarkdownIt | None = None) -> None:
     """
     try:
         with open(filename, encoding="utf-8-sig", errors="ignore") as fin:
-            rendered = (MarkdownIt() if md is None else md).render(fin.read())
-            print(rendered, end="")
+            source = fin.read()
     except OSError:
         sys.stderr.write(f'Cannot open file "{filename}".\n')
         sys.exit(1)
+    rendered = (MarkdownIt() if md is None else md).render(source)
+    _print_rendered(rendered)
 
 
 def interactive(md: MarkdownIt | None = None) -> None:

@@ -1,5 +1,11 @@
 # Change Log
 
+## Unreleased
+
+### 🐛 Fixed
+
+* 🐛 Fix the CLI reporting an input error, such as `Cannot open file "..."`, when the reader of its output closes early, as in `markdown-it doc.md | head`, in [#564](https://github.com/executablebooks/markdown-it-py/pull/564)
+
 ## 4.4.0 - 2026-12-16
 
 This release fixes several parsing paths where crafted input took exponential or quadratic time (security),
