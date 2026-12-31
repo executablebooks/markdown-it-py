@@ -1,5 +1,11 @@
 # Change Log
 
+## Unreleased
+
+### 🐛 Fixed
+
+* 🐛 Stop evaluating every attribute of a `RendererHTML` subclass while collecting its render rules, which ran unrelated properties (and could raise) during construction, and collect rules defined as a `staticmethod`, which were silently dropped
+
 ## 4.4.0 - 2026-12-16
 
 This release fixes several parsing paths where crafted input took exponential or quadratic time (security),
