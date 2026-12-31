@@ -120,6 +120,15 @@ def link(state: StateInline, silent: bool) -> bool:
         href = ref["href"]
         title = ref["title"]
 
+        budget = state.env.get("referenceBudget")
+        if budget is not None:
+            cost = len(href) + len(title)
+            if cost > budget:
+                state.pos = oldPos
+                return False
+            if not silent:
+                state.env["referenceBudget"] = budget - cost
+
     #
     # We found the end of the link, and know for a fact it's a valid link
     # so all that's left to do is to call tokenizer.

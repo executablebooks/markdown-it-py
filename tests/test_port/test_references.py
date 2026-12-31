@@ -1,4 +1,7 @@
+import pytest
+
 from markdown_it import MarkdownIt
+from markdown_it.utils import EnvType
 
 
 def test_ref_definitions():
@@ -77,3 +80,51 @@ def test_reference_title_continued_on_next_line_requires_whitespace() -> None:
     assert md.render('[ref]: <url> "open\nclose"\n\n[ref]') == (
         '<p><a href="url" title="open\nclose">ref</a></p>\n'
     )
+
+
+def test_reference_budget_is_shared_across_links_images_and_paragraphs():
+    """Port of the reference-expansion limit in markdown-it 15.1.0 (``543f474``).
+
+    Each ``[a]`` costs 49,999 characters of the 100,000 a short document gets,
+    so the nested link and image use it up and only the cheap ``[b]`` is left
+    with room; the second ``[b]`` falls back to literal text.  The budget is a
+    parsing detail, so it is gone again by the time ``render`` returns.
+    """
+    title = "x" * 49_997
+    src = f'[a]: /a "{title}"\n[b]: /b\n\n[![a]][a]\n\n[a] ![a] [b] [b]'
+    env: EnvType = {}
+    html = MarkdownIt().render(src, env).replace(title, "...")
+    assert html == (
+        '<p><a href="/a" title="..."><img src="/a" alt="a" title="..." /></a></p>\n'
+        '<p>[a] ![a] <a href="/b">b</a> [b]</p>\n'
+    )
+    assert set(env) == {"references"}
+
+
+@pytest.mark.parametrize(
+    ("source", "expanded"),
+    [
+        pytest.param("[a]", False, id="short-source"),
+        pytest.param("[a]" + "x" * 120_000, True, id="long-source"),
+    ],
+)
+def test_reference_budget_follows_the_source_length(source, expanded):
+    """A destination longer than the 100,000 floor still expands in a document
+    at least as long as itself, so no input shrinks its own output."""
+    href = "/" + "x" * 109_999
+    env: EnvType = {"references": {"A": {"title": "", "href": href, "map": [0, 1]}}}
+    assert (f'href="{href}"' in MarkdownIt().render(source, env)) is expanded
+    assert set(env) == {"references"}
+
+
+@pytest.mark.timeout(10)
+def test_repeated_reference_does_not_expand_into_quadratic_output():
+    """A 55 KiB document of references to one 50 KB destination used to render
+    into 48 MiB of HTML, and twice the references cost four times the work."""
+    url = "/" + "a" * 50_000
+    src = f"[a]: {url}\n\n" + "[a]" * 2_000
+    opening = f'<p><a href="{url}">a</a>'
+    html = MarkdownIt().render(src)
+    assert html.count(opening) == 1
+    assert html.count("[a]") == 1_998
+    assert len(html) == len(opening) + 3 * 1_998 + len("</p>\n")
