@@ -67,6 +67,9 @@ def replace_scoped(inlineTokens: list[Token]) -> None:
         if token.type == "text" and not inside_autolink:
             token.content = SCOPED_ABBR_RE.sub(replaceFn, token.content)
 
+        if token.type == "image" and token.children:
+            replace_scoped(token.children)
+
         if token.type == "link_open" and token.info == "auto":
             inside_autolink -= 1
 
@@ -102,6 +105,9 @@ def replace_rare(inlineTokens: list[Token]) -> None:
             # en-dash
             token.content = EN_DASH_RE.sub("\\1\u2013", token.content)
             token.content = EN_DASH_INDENT_RE.sub("\\1\u2013", token.content)
+
+        if token.type == "image" and token.children:
+            replace_rare(token.children)
 
         if token.type == "link_open" and token.info == "auto":
             inside_autolink -= 1

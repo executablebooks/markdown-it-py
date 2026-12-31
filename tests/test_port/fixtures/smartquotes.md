@@ -190,3 +190,13 @@ Should not replace entities:
 <p>&quot;foo&quot;</p>
 <p>&quot;foo&quot;</p>
 .
+
+Should replace quotes in image alt text:
+.
+!["hi" -- there](i.png)
+
+[![nested "q"](i.png)](/url)
+.
+<p><img src="i.png" alt="“hi” – there" /></p>
+<p><a href="/url"><img src="i.png" alt="nested “q”" /></a></p>
+.

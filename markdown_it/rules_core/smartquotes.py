@@ -57,6 +57,10 @@ def process_inlines(tokens: list[Token], state: StateCore) -> None:
 
         del stack[j + 1 :]
 
+        if token.type == "image" and token.children:
+            process_inlines(token.children, state)
+            continue
+
         if token.type != "text":
             continue
 
