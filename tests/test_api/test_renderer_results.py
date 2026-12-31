@@ -56,3 +56,30 @@ def test_render_inline_as_text_is_joined_into_a_plain_str():
     result = RendererHTML().renderInlineAsText(tokens, MarkdownIt().options, {})
     assert type(result) is str
     assert result == "y\nx"
+
+
+def test_renderer_subclass_property_is_not_evaluated_on_init():
+    """Collecting the rules must not evaluate unrelated subclass attributes."""
+
+    class PropertyRenderer(RendererHTML):
+        @property
+        def not_set_up_yet(self):
+            raise RuntimeError("property evaluated during construction")
+
+        def strong_open(self, tokens, idx, options, env):
+            return "<b>"
+
+    md = MarkdownIt(renderer_cls=PropertyRenderer)
+    assert md.render("**x**") == "<p><b>x</strong></p>\n"
+
+
+def test_renderer_subclass_staticmethod_rule_is_used():
+    """A rule defined as a ``staticmethod`` is collected like a plain method."""
+
+    class StaticRenderer(RendererHTML):
+        @staticmethod
+        def strong_open(tokens, idx, options, env):
+            return "<b>"
+
+    md = MarkdownIt(renderer_cls=StaticRenderer)
+    assert md.render("**x**") == "<p><b>x</strong></p>\n"
