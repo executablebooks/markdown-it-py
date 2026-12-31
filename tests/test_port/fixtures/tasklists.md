@@ -244,3 +244,33 @@ A tab after the marker is still a task
 <li class="task-list-item"><input class="task-list-item-checkbox" disabled="" type="checkbox" checked="" /> task</li>
 </ul>
 .
+
+Loose task list places checkbox inside the paragraph
+.
+- [x] first task
+
+- [ ] second task
+.
+<ul class="contains-task-list">
+<li class="task-list-item">
+<p><input class="task-list-item-checkbox" disabled="" type="checkbox" checked="" /> first task</p>
+</li>
+<li class="task-list-item">
+<p><input class="task-list-item-checkbox" disabled="" type="checkbox" /> second task</p>
+</li>
+</ul>
+.
+
+Multi-paragraph task item places checkbox only in the first paragraph
+.
+- [x] first paragraph
+
+  second paragraph
+.
+<ul class="contains-task-list">
+<li class="task-list-item">
+<p><input class="task-list-item-checkbox" disabled="" type="checkbox" checked="" /> first paragraph</p>
+<p>second paragraph</p>
+</li>
+</ul>
+.
