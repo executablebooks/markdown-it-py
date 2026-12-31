@@ -855,6 +855,54 @@ def test_configure_with_components():
     assert md.get_active_rules()["core"] == ["normalize"]
 
 
+@pytest.mark.parametrize(
+    ("method", "valid_rule"),
+    [("enable", "table"), ("disable", "paragraph")],
+)
+def test_enable_disable_unknown_rule_does_not_change_rules(method, valid_rule):
+    """A failed enable/disable call must not partially update the parser."""
+    md = MarkdownIt("commonmark")
+    original_rules = md.get_active_rules()
+    original_html = md.render("| a |\n| - |\n| b |")
+
+    with pytest.raises(ValueError, match="nonexistent_rule_xyz"):
+        getattr(md, method)([valid_rule, "nonexistent_rule_xyz"])
+
+    assert md.get_active_rules() == original_rules
+    assert md.render("| a |\n| - |\n| b |") == original_html
+
+
+@pytest.mark.parametrize(
+    ("method", "valid_rule"),
+    [("enable", "table"), ("disable", "paragraph")],
+)
+def test_enable_disable_ignore_invalid_still_applies_valid_rules(method, valid_rule):
+    md = MarkdownIt("commonmark")
+
+    getattr(md, method)([valid_rule, "nonexistent_rule_xyz"], ignoreInvalid=True)
+
+    active = md.get_active_rules()["block"]
+    assert (valid_rule in active) is (method == "enable")
+
+
+def test_configure_unknown_rule_does_not_change_parser():
+    """A failed configure call must not leave options or rules half-applied."""
+    md = MarkdownIt("commonmark")
+    original_options = dict(md.options)
+    original_rules = md.get_active_rules()
+    original_html = md.render("| a |\n| - |\n| b |")
+
+    config = presets.gfm_like.make()
+    config["components"]["inline"]["rules"] = ["text", "nonexistent_rule_xyz"]
+
+    with pytest.raises(KeyError, match="nonexistent_rule_xyz"):
+        md.configure(config)
+
+    assert dict(md.options) == original_options
+    assert md.get_active_rules() == original_rules
+    assert md.render("| a |\n| - |\n| b |") == original_html
+
+
 def test_add_render_rule():
     md = MarkdownIt()
 
