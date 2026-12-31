@@ -890,3 +890,52 @@ b
 <p>a\<br />
 b</p>
 .
+
+An empty list item followed by several blank lines does not end the list
+.
+1. one
+2.
+
+
+3. three
+.
+<ol>
+<li>
+<p>one</p>
+</li>
+<li></li>
+<li>
+<p>three</p>
+</li>
+</ol>
+.
+
+An empty list item followed by several blank lines does not end the list, inside a blockquote
+.
+> -
+>
+>
+> - b
+.
+<blockquote>
+<ul>
+<li></li>
+<li>
+<p>b</p>
+</li>
+</ul>
+</blockquote>
+.
+
+An empty list item followed by several blank lines does not absorb the next paragraph
+.
+-
+
+
+  foo
+.
+<ul>
+<li></li>
+</ul>
+<p>foo</p>
+.

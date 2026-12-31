@@ -1,5 +1,11 @@
 # Change Log
 
+## Unreleased
+
+### 🐛 Fixed
+
+* 🐛 Keep a list together when an empty item is followed by two or more blank lines: the items after the blank lines were put in a second list, as in markdown-it before 15.3.0
+
 ## 4.4.0 - 2026-12-16
 
 This release fixes several parsing paths where crafted input took exponential or quadratic time (security),
