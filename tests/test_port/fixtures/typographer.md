@@ -128,3 +128,10 @@ shouldn't replace entities
 .
 <p>(c) (c) ©</p>
 .
+
+Should replace in image alt text:
+.
+![it's (c) 2026...](i.png)
+.
+<p><img src="i.png" alt="it's © 2026…" /></p>
+.
