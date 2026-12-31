@@ -69,11 +69,30 @@ class RendererHTML(RendererProtocol):
     __output__ = "html"
 
     def __init__(self, parser: Any = None):
-        self.rules = {
-            k: v
-            for k, v in inspect.getmembers(self, predicate=inspect.ismethod)
-            if not k.startswith(("render", "_"))
-        }
+        # Collect rules from the class dictionaries, rather than with
+        # ``inspect.getmembers``, which evaluates every attribute of the
+        # instance: a property on a subclass would run (and could raise)
+        # while the renderer is being constructed, even if it has nothing
+        # to do with rendering. A ``staticmethod`` rule is also picked up
+        # this way, where ``inspect.ismethod`` would have missed it.
+        self.rules: dict[str, Any] = {}
+        seen: set[str] = set()
+        for cls in type(self).__mro__:
+            for name, member in vars(cls).items():
+                if name in seen or name.startswith(("render", "_")):
+                    continue
+                # The first definition wins, so a subclass attribute
+                # shadows a rule of the same name in a base class.
+                seen.add(name)
+                if isinstance(member, (staticmethod, classmethod)):
+                    member = member.__func__
+                if inspect.isfunction(member):
+                    self.rules[name] = getattr(self, name)
+        # Bound methods assigned to the instance before ``super().__init__``
+        # were collected by ``inspect.getmembers``; keep honouring them.
+        for name, member in vars(self).items():
+            if not name.startswith(("render", "_")) and inspect.ismethod(member):
+                self.rules[name] = member
 
     def render(
         self, tokens: Sequence[Token], options: OptionsDict, env: EnvType
