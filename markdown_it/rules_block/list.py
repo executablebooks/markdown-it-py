@@ -267,7 +267,10 @@ def list_block(state: StateBlock, startLine: int, endLine: int, silent: bool) ->
             #
             #     foo
             # ~~~~~~~~
-            state.line = min(state.line + 2, endLine)
+            #
+            # Skip every blank line, not only the first: a blank line left at
+            # the start of the next iteration would end the list there.
+            state.line = min(state.skipEmptyLines(startLine + 1), endLine)
         else:
             # NOTE in list.js this was:
             # state.md.block.tokenize(state, startLine, endLine, True)
