@@ -1,5 +1,11 @@
 # Change Log
 
+## Unreleased
+
+### 🐛 Fixed
+
+* 🐛 Invalid numeric character references (such as `&#0;` or `&#xD800;`) in link destinations, link titles and fenced code info strings now become the replacement character U+FFFD, as they already did in inline text, instead of staying literal
+
 ## 4.4.0 - 2026-12-16
 
 This release fixes several parsing paths where crafted input took exponential or quadratic time (security),
