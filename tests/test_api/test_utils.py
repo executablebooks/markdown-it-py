@@ -51,3 +51,37 @@ def test_is_white_space_unicode_space_separators() -> None:
 def test_unescape_all_decimal_entity() -> None:
     assert unescapeAll("&#35;") == "#"
     assert unescapeAll("&#x23;") == "#"
+
+
+@pytest.mark.parametrize(
+    "entity",
+    [
+        "&#0;",  # U+0000
+        "&#xD800;",  # surrogate
+        "&#1114112;",  # above U+10FFFF, seven decimal digits
+        "&#x110000;",  # above U+10FFFF, six hex digits
+        "&#x1F;",  # control code
+    ],
+)
+def test_unescape_all_invalid_numeric_entity(entity: str) -> None:
+    """Invalid numeric references become U+FFFD, as in inline text.
+
+    CommonMark: "Invalid Unicode code points will be replaced by the
+    REPLACEMENT CHARACTER (U+FFFD). For security reasons, the code point
+    U+0000 will also be replaced by U+FFFD", and entity references are
+    recognized in link destinations, link titles and fence info strings,
+    which are unescaped through `unescapeAll`.
+    """
+    assert unescapeAll(entity) == "\ufffd"
+
+
+@pytest.mark.parametrize(
+    "entity",
+    [
+        "&#87654321;",  # eight decimal digits: not a numeric reference
+        "&#x1234567;",  # seven hex digits: not a numeric reference
+        "&MadeUpEntity;",  # unknown named entity
+    ],
+)
+def test_unescape_all_non_entity_stays_literal(entity: str) -> None:
+    assert unescapeAll(entity) == entity
