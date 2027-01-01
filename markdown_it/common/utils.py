@@ -103,13 +103,23 @@ def replaceEntityPattern(match: str, name: str) -> str:
         return entities[name]
 
     code: int | None = None
+    # CommonMark numeric references have 1-7 decimal or 1-6 hex digits;
+    # longer digit runs are not references and stay literal.
+    in_spec_length = False
     if pat := DIGITAL_ENTITY_BASE10_RE.fullmatch(name):
         code = int(pat.group(1), 10)
+        in_spec_length = len(pat.group(1)) <= 7
     elif pat := DIGITAL_ENTITY_BASE16_RE.fullmatch(name):
         code = int(pat.group(1), 16)
+        in_spec_length = len(pat.group(1)) <= 6
 
     if code is not None and isValidEntityCode(code):
         return fromCodePoint(code)
+
+    if code is not None and in_spec_length:
+        # Invalid code points (including U+0000) become U+FFFD, as the
+        # inline entity rule already does for text.
+        return fromCodePoint(0xFFFD)
 
     return match
 
