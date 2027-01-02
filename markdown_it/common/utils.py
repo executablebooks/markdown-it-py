@@ -114,17 +114,20 @@ def replaceEntityPattern(match: str, name: str) -> str:
     return match
 
 
-def unescapeAll(string: str) -> str:
-    def replacer_func(match: Match[str]) -> str:
-        escaped = match.group(1)
-        if escaped:
-            return escaped
-        entity = match.group(2)
-        return replaceEntityPattern(match.group(), entity)
+def _unescape_all_replacer(match: Match[str]) -> str:
+    """Replace a matched backslash escape or HTML entity in `unescapeAll`."""
+    escaped = match.group(1)
+    if escaped:
+        return escaped
+    entity = match.group(2)
+    return replaceEntityPattern(match.group(), entity)
 
+
+def unescapeAll(string: str) -> str:
+    """Unescape backslash-escaped ASCII punctuation and HTML entities."""
     if "\\" not in string and "&" not in string:
         return string
-    return UNESCAPE_ALL_RE.sub(replacer_func, string)
+    return UNESCAPE_ALL_RE.sub(_unescape_all_replacer, string)
 
 
 ESCAPABLE = r"""\\!"#$%&'()*+,./:;<=>?@\[\]^`{}|_~-"""
