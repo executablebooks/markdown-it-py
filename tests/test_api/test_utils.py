@@ -63,7 +63,7 @@ def test_unescape_all_decimal_entity() -> None:
         "&#x1F;",  # control code
     ],
 )
-def test_unescape_all_invalid_numeric_entity(entity: str) -> None:
+def test_unescape_all_invalid_numeric_entity(entity):
     """Invalid numeric references become U+FFFD, as in inline text.
 
     CommonMark: "Invalid Unicode code points will be replaced by the
@@ -85,5 +85,5 @@ def test_unescape_all_invalid_numeric_entity(entity: str) -> None:
         "&MadeUpEntity;",  # unknown named entity
     ],
 )
-def test_unescape_all_non_entity_stays_literal(entity: str) -> None:
+def test_unescape_all_non_entity_stays_literal(entity):
     assert unescapeAll(entity) == entity
