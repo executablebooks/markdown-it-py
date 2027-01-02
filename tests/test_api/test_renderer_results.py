@@ -83,3 +83,34 @@ def test_renderer_subclass_staticmethod_rule_is_used():
 
     md = MarkdownIt(renderer_cls=StaticRenderer)
     assert md.render("**x**") == "<p><b>x</strong></p>\n"
+
+
+def test_renderer_subclass_bound_method_rule_is_used():
+    """A rule assigned in the class body as another object's bound method
+    is collected, as it was by ``inspect.getmembers(self, ismethod)``."""
+
+    class Helper:
+        def image(self, tokens, idx, options, env):
+            return "<helper-image>"
+
+    class BoundRenderer(RendererHTML):
+        image = Helper().image
+
+    md = MarkdownIt(renderer_cls=BoundRenderer)
+    assert md.render("![a](b.png)") == "<p><helper-image></p>\n"
+
+
+def test_renderer_instance_attribute_shadows_class_rule():
+    """A non-callable instance attribute shadowing a class-body rule leaves
+    the token to ``renderToken``, rather than entering ``rules``."""
+
+    class ShadowRenderer(RendererHTML):
+        def image(self, tokens, idx, options, env):
+            return "<class-image>"
+
+        def __init__(self, parser=None):
+            self.image = None
+            super().__init__(parser)
+
+    md = MarkdownIt(renderer_cls=ShadowRenderer)
+    assert md.render("![a](b.png)") == '<p><img src="b.png" alt="" /></p>\n'

@@ -76,7 +76,11 @@ class RendererHTML(RendererProtocol):
         # to do with rendering. A ``staticmethod`` rule is also picked up
         # this way, where ``inspect.ismethod`` would have missed it.
         self.rules: dict[str, Any] = {}
-        seen: set[str] = set()
+        # An instance attribute set before ``super().__init__`` shadows a
+        # class-body rule of the same name, as it did with ``getmembers``:
+        # a bound method is honoured below, anything else leaves the token
+        # to fall through to ``renderToken``.
+        seen: set[str] = set(vars(self))
         for cls in type(self).__mro__:
             for name, member in vars(cls).items():
                 if name in seen or name.startswith(("render", "_")):
@@ -86,7 +90,10 @@ class RendererHTML(RendererProtocol):
                 seen.add(name)
                 if isinstance(member, (staticmethod, classmethod)):
                     member = member.__func__
-                if inspect.isfunction(member):
+                # A bound method assigned in the class body (e.g.
+                # ``image = Helper().image``) was collected by
+                # ``inspect.getmembers(self, ismethod)``; keep it too.
+                if inspect.isfunction(member) or inspect.ismethod(member):
                     self.rules[name] = getattr(self, name)
         # Bound methods assigned to the instance before ``super().__init__``
         # were collected by ``inspect.getmembers``; keep honouring them.
