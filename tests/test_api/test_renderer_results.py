@@ -109,7 +109,7 @@ def test_renderer_instance_attribute_shadows_class_rule():
             return "<class-image>"
 
         def __init__(self, parser=None):
-            self.image = None
+            self.image = None  # type: ignore[method-assign,assignment]
             super().__init__(parser)
 
     md = MarkdownIt(renderer_cls=ShadowRenderer)
