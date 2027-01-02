@@ -30,28 +30,31 @@ def text_join(state: StateCore) -> None:
 def _join_text_tokens(tokens: list[Token]) -> list[Token]:
     """Convert `text_special` to `text` and join all adjacent text tokens"""
     new_tokens: list[Token] = []
-    i = 0
-    while i < len(tokens):
-        token = tokens[i]
-        if token.type == "text_special":
-            token.type = "text"
-        if token.type == "text" and new_tokens and new_tokens[-1].type == "text":
-            # Collapse a run of adjacent text nodes in a single join, instead
-            # of pairwise `a + b` concatenation. The pairwise form is O(L*k)
-            # in the size of the run because each step rebuilds the growing
-            # prefix; "".join is O(L).
-            parts = [new_tokens[-1].content, token.content]
-            i += 1
-            while i < len(tokens):
-                next_token = tokens[i]
-                if next_token.type == "text_special":
-                    next_token.type = "text"
-                if next_token.type != "text":
-                    break
-                parts.append(next_token.content)
-                i += 1
-            new_tokens[-1].content = "".join(parts)
+    parts: list[str] | None = None
+    prev_is_text = False
+    for token in tokens:
+        ttype = token.type
+        if ttype == "text_special":
+            token.type = ttype = "text"
+        if ttype == "text":
+            if prev_is_text:
+                # Collapse a run of adjacent text nodes in a single join, instead
+                # of pairwise `a + b` concatenation. The pairwise form is O(L*k)
+                # in the size of the run because each step rebuilds the growing
+                # prefix; "".join is O(L).
+                if parts is None:
+                    parts = [new_tokens[-1].content, token.content]
+                else:
+                    parts.append(token.content)
+            else:
+                new_tokens.append(token)
+                prev_is_text = True
         else:
+            if parts is not None:
+                new_tokens[-1].content = "".join(parts)
+                parts = None
             new_tokens.append(token)
-            i += 1
+            prev_is_text = False
+    if parts is not None:
+        new_tokens[-1].content = "".join(parts)
     return new_tokens
