@@ -80,6 +80,8 @@ def test_unescape_all_invalid_numeric_entity(entity: str) -> None:
     [
         "&#87654321;",  # eight decimal digits: not a numeric reference
         "&#x1234567;",  # seven hex digits: not a numeric reference
+        "&#00000065;",  # overlong, though the code point itself is valid
+        "&#x0000041;",  # overlong hex, valid code point
         "&MadeUpEntity;",  # unknown named entity
     ],
 )
