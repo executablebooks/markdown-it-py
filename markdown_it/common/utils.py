@@ -113,7 +113,7 @@ def replaceEntityPattern(match: str, name: str) -> str:
         code = int(pat.group(1), 16)
         in_spec_length = len(pat.group(1)) <= 6
 
-    if code is not None and isValidEntityCode(code):
+    if code is not None and in_spec_length and isValidEntityCode(code):
         return fromCodePoint(code)
 
     if code is not None and in_spec_length:
